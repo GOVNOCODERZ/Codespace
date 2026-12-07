@@ -391,3 +391,16 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# Delphi / RAD Studio
+Win64/
+Win32/
+__history/
+__recovery/
+*.dcu
+*.exe
+*.dproj.local
+*.identcache
+*.stat
+*.vlb
+debug.log
