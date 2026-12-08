@@ -12,7 +12,6 @@ int,1,20000,"Quick (seq)",1,2.00001,OK
 int,1,20000,"Quick (par)",2,1.99999,OK
 int,1,20000,"Quick (par)",3,0.999953,OK
 int,1,20000,"Quick (par)",4,0.999984,OK
-int,1,20000,"Library qsort (seq, reference)",1,2.00001,OK
 int,2,35000,"Bubble (seq)",1,3940.62,OK
 int,2,35000,"Odd-even (seq)",1,2739.92,OK
 int,2,35000,"Odd-even (par)",2,2550.57,OK
@@ -26,7 +25,6 @@ int,2,35000,"Quick (seq)",1,4.16665,OK
 int,2,35000,"Quick (par)",2,3.17392,OK
 int,2,35000,"Quick (par)",3,2.16665,OK
 int,2,35000,"Quick (par)",4,2.00004,OK
-int,2,35000,"Library qsort (seq, reference)",1,4.2174,OK
 int,3,50000,"Bubble (seq)",1,8049.54,OK
 int,3,50000,"Odd-even (seq)",1,5589.41,OK
 int,3,50000,"Odd-even (par)",2,4609.1,OK
@@ -40,7 +38,6 @@ int,3,50000,"Quick (seq)",1,6.34783,OK
 int,3,50000,"Quick (par)",2,3.50001,OK
 int,3,50000,"Quick (par)",3,3,OK
 int,3,50000,"Quick (par)",4,2.99994,OK
-int,3,50000,"Library qsort (seq, reference)",1,6.15001,OK
 double,1,20000,"Bubble (seq)",1,1440,OK
 double,1,20000,"Odd-even (seq)",1,989.217,OK
 double,1,20000,"Odd-even (par)",2,1132.39,OK
@@ -54,7 +51,6 @@ double,1,20000,"Quick (seq)",1,2.15788,OK
 double,1,20000,"Quick (par)",2,1.51723,OK
 double,1,20000,"Quick (par)",3,0.999972,OK
 double,1,20000,"Quick (par)",4,0.999971,OK
-double,1,20000,"Library qsort (seq, reference)",1,2.99998,OK
 double,2,35000,"Bubble (seq)",1,4396,OK
 double,2,35000,"Odd-even (seq)",1,3027.41,OK
 double,2,35000,"Odd-even (par)",2,2694.61,OK
@@ -68,7 +64,6 @@ double,2,35000,"Quick (seq)",1,5,OK
 double,2,35000,"Quick (par)",2,3.00001,OK
 double,2,35000,"Quick (par)",3,2,OK
 double,2,35000,"Quick (par)",4,2.00001,OK
-double,2,35000,"Library qsort (seq, reference)",1,5,OK
 double,3,50000,"Bubble (seq)",1,8919.95,OK
 double,3,50000,"Odd-even (seq)",1,6209,OK
 double,3,50000,"Odd-even (par)",2,4890.6,OK
@@ -82,4 +77,3 @@ double,3,50000,"Quick (seq)",1,7.00001,OK
 double,3,50000,"Quick (par)",2,4.96552,OK
 double,3,50000,"Quick (par)",3,4.00002,OK
 double,3,50000,"Quick (par)",4,2.99999,OK
-double,3,50000,"Library qsort (seq, reference)",1,6.99998,OK

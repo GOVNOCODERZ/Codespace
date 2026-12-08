@@ -181,18 +181,6 @@ void QuickSort(T* a, int n) {
     }
 }
 
-// Библиотечный qsort - только для справки
-template <typename T>
-int CmpT(const void* x, const void* y) {
-    T a = *(const T*)x, b = *(const T*)y;
-    return (a > b) - (a < b);
-}
-
-template <typename T>
-void LibQSortSeq(T* a, int n) {
-    qsort(a, (size_t)n, sizeof(T), CmpT<T>);
-}
-
 // MARK: Тестирование
 template <typename T>
 struct Impl {
@@ -214,7 +202,6 @@ vector<Impl<T>> MakeImpls() {
     v.push_back({ "Quick (seq)", 1, [](T* a, int n) { QuickSort(a, n); } });
     for (int t = 2; t <= 4; t++)
         v.push_back({ "Quick (par)", t, [](T* a, int n) { QuickSort(a, n); } });
-    v.push_back({ "Library qsort (seq, reference)", 1, [](T* a, int n) { LibQSortSeq(a, n); } });
     return v;
 }
 
