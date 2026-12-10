@@ -6,7 +6,7 @@ uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
   Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.ComCtrls, Data.DB, Vcl.Grids,
   Vcl.DBGrids, Vcl.DBCtrls, Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.Mask,
-  Vcl.Samples.Spin;
+  Vcl.Samples.Spin, Vcl.Imaging.jpeg, Vcl.Imaging.pngimage, Vcl.ExtDlgs;
 
 type
   TForm4 = class(TForm)
@@ -40,6 +40,12 @@ type
     Label7: TLabel;
     SpinCostValue: TSpinEdit;
     ChkCostFilter: TCheckBox;
+    Panel1: TPanel;
+    Goods_Image: TDBImage;
+    PanelLeft: TPanel;
+    B_SetImage: TButton;
+    B_ClearImage: TButton;
+    OpenPictureDialog1: TOpenPictureDialog;
     procedure InsertButtonClick(Sender: TObject);
     procedure EditButtonClick(Sender: TObject);
     procedure DeleteButtonClick(Sender: TObject);
@@ -49,6 +55,8 @@ type
     procedure ChkCostFilterClick(Sender: TObject);
     procedure ComboCostConditionChange(Sender: TObject);
     procedure SpinCostValueChange(Sender: TObject);
+    procedure B_SetImageClick(Sender: TObject);
+    procedure B_ClearImageClick(Sender: TObject);
   private
     { Private declarations }
   public
@@ -64,9 +72,31 @@ implementation
 
 uses Unit2, Unit1, Unit3;
 
+procedure TForm4.B_ClearImageClick(Sender: TObject);
+begin
+  // Очищаем BLOB-поле в БД
+  DataModule2.T_goods_cataloggcPhoto.Clear;
+  // Очищаем картинку на экране
+  Goods_Image.Picture := nil;
+end;
+
 procedure TForm4.B_setFormatClick(Sender: TObject);
 begin
   DataModule2.Q_v_goods_cataloggcCost.DisplayFormat := E_dFormat.Text;
+end;
+
+procedure TForm4.B_SetImageClick(Sender: TObject);
+begin
+  // Открываем диалог выбора картинки
+  if OpenPictureDialog1.Execute then
+    // Проверяем, что выбранный файл существует
+    if FileExists(OpenPictureDialog1.FileName) then
+    begin
+      // Показываем картинку в компоненте Goods_Image
+      Goods_Image.Picture.LoadFromFile(OpenPictureDialog1.FileName);
+      // Загружаем файл в BLOB-поле gcPhoto текущей записи
+      DataModule2.T_goods_cataloggcPhoto.LoadFromFile(OpenPictureDialog1.FileName);
+    end;
 end;
 
 procedure TForm4.CancelButtonClick(Sender: TObject);
@@ -138,19 +168,15 @@ end;
 
 procedure TForm4.InsertButtonClick(Sender: TObject);
 begin
-if DataModule2.T_goods_catalog.State = dsBrowse then
-begin
-// Отключим возможность изменения курсора НД в компоненте DBGrid1
-DBGrid1.Enabled := False;
-// Сделаем невидимой панель с кнопками Вставить, Изменить,
-// Удалить
-InsertEditDeletePanel.Visible := False;
-// Сделаем видимой панель для ввода значения в запись
-PanelToInputValues.Visible := True;
-// Переведем НД в режим добавления записи, используя
-// метод Append
-DataModule2.T_goods_catalog.Append;
-end;
+  if DataModule2.T_goods_catalog.State = dsBrowse then
+  begin
+    // Очищаем отображаемую картинку
+    Goods_Image.Picture := nil;
+    DBGrid1.Enabled := False;
+    InsertEditDeletePanel.Visible := False;
+    PanelToInputValues.Visible := True;
+    DataModule2.T_goods_catalog.Append;
+  end;
 end;
 
 procedure TForm4.PostButtonClick(Sender: TObject);

@@ -17,39 +17,50 @@ object Form1: TForm1
     Top = 0
     Width = 624
     Height = 441
-    ActivePage = TabSheet2
+    ActivePage = TabSheet1
     Align = alClient
     TabOrder = 0
     object TabSheet1: TTabSheet
       Caption = #1057#1086#1089#1090#1086#1103#1085#1080#1077' '#1089#1082#1083#1072#1076#1072
       object DBGrid1: TDBGrid
         Left = 0
-        Top = 41
+        Top = 169
         Width = 616
-        Height = 370
+        Height = 242
         Align = alClient
         DataSource = DataModule2.DS_Q_v_storage
+        Options = [dgTitles, dgIndicator, dgColumnResize, dgColLines, dgRowLines, dgTabs, dgRowSelect, dgConfirmDelete, dgCancelOnExit, dgTitleClick, dgTitleHotTrack]
         TabOrder = 0
         TitleFont.Charset = DEFAULT_CHARSET
         TitleFont.Color = clWindowText
         TitleFont.Height = -12
         TitleFont.Name = 'Segoe UI'
         TitleFont.Style = []
+        OnDrawColumnCell = DBGrid1DrawColumnCell
+        OnTitleClick = DBGrid1TitleClick
       end
       object Panel2: TPanel
         Left = 0
         Top = 0
         Width = 616
-        Height = 41
+        Height = 169
         Align = alTop
         BevelOuter = bvNone
         TabOrder = 1
+        ExplicitTop = -6
         object Label2: TLabel
           Left = 8
           Top = 8
           Width = 158
           Height = 45
           Caption = #1042#1099#1073#1086#1088' '#1079#1072#1087#1080#1089#1077#1081' '#1089#1086#1076#1077#1088#1078#1072#1097#1080#1093#10#10
+        end
+        object Label4: TLabel
+          Left = 8
+          Top = 37
+          Width = 278
+          Height = 15
+          Caption = #1055#1086#1076#1089#1074#1077#1090#1082#1072' '#1094#1074#1077#1090#1086#1084' '#1079#1085#1072#1095#1077#1085#1080#1081' '#1084#1077#1085#1100#1096#1077' '#1083#1080#1073#1086' '#1088#1072#1074#1085#1099#1093
         end
         object E_Filter: TEdit
           Left = 179
@@ -59,6 +70,103 @@ object Form1: TForm1
           TabOrder = 0
           TextHint = #1042#1074#1077#1076#1080#1090#1077' '#1092#1088#1072#1075#1084#1077#1085#1090' '#1085#1072#1079#1074#1072#1085#1080#1103' '#1090#1086#1074#1072#1088#1072' '#1080#1083#1080' '#1077#1075#1086' '#1090#1080#1087#1072
           OnChange = E_FilterChange
+        end
+        object SpinEdit1: TSpinEdit
+          Left = 336
+          Top = 34
+          Width = 121
+          Height = 24
+          MaxValue = 1000
+          MinValue = 1
+          TabOrder = 1
+          Value = 1
+          OnChange = SpinEdit1Change
+        end
+        object GroupBox2: TGroupBox
+          Left = 8
+          Top = 58
+          Width = 209
+          Height = 95
+          Caption = #1053#1072#1089#1090#1088#1086#1081#1082#1072' '#1087#1086#1076#1089#1074#1077#1090#1082#1080' '#1079#1072#1087#1080#1089#1077#1081
+          TabOrder = 2
+          object B_NA_ColorSel: TButton
+            Left = 3
+            Top = 16
+            Width = 94
+            Height = 25
+            Caption = #1042#1099#1073#1086#1088' '#1094#1074#1077#1090#1072
+            TabOrder = 0
+            OnClick = B_NA_ColorSelClick
+          end
+          object B_NA_FontSel: TButton
+            Left = 103
+            Top = 16
+            Width = 94
+            Height = 25
+            Caption = #1042#1099#1073#1086#1088' '#1096#1088#1080#1092#1090#1072
+            TabOrder = 1
+            OnClick = B_NA_FontSelClick
+          end
+          object p_NA_record: TPanel
+            Left = 3
+            Top = 47
+            Width = 195
+            Height = 41
+            BevelInner = bvLowered
+            Caption = #1090#1077#1082#1089#1090' '#1079#1072#1087#1080#1089#1080
+            Color = clRed
+            Font.Charset = DEFAULT_CHARSET
+            Font.Color = clWhite
+            Font.Height = -12
+            Font.Name = 'Segoe UI'
+            Font.Style = []
+            ParentBackground = False
+            ParentFont = False
+            TabOrder = 2
+          end
+        end
+        object GroupBox3: TGroupBox
+          Left = 252
+          Top = 58
+          Width = 314
+          Height = 95
+          Caption = #1053#1072#1089#1090#1088#1086#1081#1082#1072' '#1087#1086#1076#1089#1074#1077#1090#1082#1080' '#1074#1099#1076#1077#1083#1077#1085#1085#1086#1081'('#1074#1099#1073#1088#1072#1085#1085#1086#1081') '#1079#1072#1087#1080#1089#1080
+          TabOrder = 3
+          object B_A_ColorSel: TButton
+            Left = 67
+            Top = 20
+            Width = 94
+            Height = 25
+            Caption = #1042#1099#1073#1086#1088' '#1094#1074#1077#1090#1072
+            TabOrder = 0
+            OnClick = B_A_ColorSelClick
+          end
+          object B_A_FontSel: TButton
+            Left = 167
+            Top = 20
+            Width = 94
+            Height = 25
+            Caption = #1042#1099#1073#1086#1088' '#1096#1088#1080#1092#1090#1072
+            TabOrder = 1
+            OnClick = B_A_FontSelClick
+          end
+          object p_A_record: TPanel
+            Left = 67
+            Top = 51
+            Width = 195
+            Height = 41
+            BevelInner = bvLowered
+            Caption = #1090#1077#1082#1089#1090' '#1079#1072#1087#1080#1089#1080
+            Color = clMaroon
+            Font.Charset = DEFAULT_CHARSET
+            Font.Color = clWhite
+            Font.Height = -12
+            Font.Name = 'Segoe UI'
+            Font.Style = []
+            ParentBackground = False
+            ParentFont = False
+            TabOrder = 2
+          end
         end
       end
     end
@@ -92,6 +200,7 @@ object Form1: TForm1
         TitleFont.Height = -12
         TitleFont.Name = 'Segoe UI'
         TitleFont.Style = []
+        OnTitleClick = DBGrid2TitleClick
         Columns = <
           item
             Expanded = False
@@ -295,5 +404,18 @@ object Form1: TForm1
       Caption = #1056#1077#1076#1072#1082#1090#1080#1088#1086#1074#1072#1090#1100' '#1086#1087#1077#1088#1072#1094#1080#1102
       OnClick = PM_Edit_OperationClick
     end
+  end
+  object ColorDialog1: TColorDialog
+    Left = 440
+    Top = 328
+  end
+  object FontDialog1: TFontDialog
+    Font.Charset = DEFAULT_CHARSET
+    Font.Color = clWindowText
+    Font.Height = -12
+    Font.Name = 'Segoe UI'
+    Font.Style = []
+    Left = 520
+    Top = 328
   end
 end

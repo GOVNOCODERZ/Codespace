@@ -4,7 +4,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, Data.DB, Data.Win.ADODB, System.Variants, Vcl.Dialogs,
-  frxSmartMemo, frxClass, frCoreClasses, frxDBSet;
+  frxSmartMemo, frxClass, frCoreClasses, frxDBSet, Vcl.Imaging.jpeg, Vcl.Imaging.pngimage;
 
 type
   TDataModule2 = class(TDataModule)
@@ -84,6 +84,12 @@ type
     frxReport3: TfrxReport;
     frxDBDataset2: TfrxDBDataset;
     frxReport4: TfrxReport;
+    Q_v_storageIDstorage: TAutoIncField;
+    Q_v_storageIDgc: TIntegerField;
+    Q_v_storagesCount: TIntegerField;
+    Q_v_storagegcName: TWideStringField;
+    Q_v_storageIDtg: TIntegerField;
+    Q_v_storagetgName: TWideStringField;
     procedure Q_v_goods_catalogAfterScroll(DataSet: TDataSet);
     procedure T_goods_catalogAfterDelete(DataSet: TDataSet);
     procedure T_goods_catalogAfterPost(DataSet: TDataSet);

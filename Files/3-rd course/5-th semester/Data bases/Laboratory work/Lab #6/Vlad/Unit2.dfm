@@ -220,6 +220,27 @@ object DataModule2: TDataModule2
       'FROM view_storage')
     Left = 832
     Top = 328
+    object Q_v_storageIDstorage: TAutoIncField
+      FieldName = 'IDstorage'
+      ReadOnly = True
+    end
+    object Q_v_storageIDgc: TIntegerField
+      FieldName = 'IDgc'
+    end
+    object Q_v_storagesCount: TIntegerField
+      FieldName = 'sCount'
+    end
+    object Q_v_storagegcName: TWideStringField
+      FieldName = 'gcName'
+      Size = 100
+    end
+    object Q_v_storageIDtg: TIntegerField
+      FieldName = 'IDtg'
+    end
+    object Q_v_storagetgName: TWideStringField
+      FieldName = 'tgName'
+      Size = 50
+    end
   end
   object DS_T_goods_catalog: TDataSource
     DataSet = T_goods_catalog
@@ -294,7 +315,7 @@ object DataModule2: TDataModule2
         DataType = ftInteger
         NumericScale = 96
         Precision = 255
-        Value = 3
+        Value = 1
       end>
     SQL.Strings = (
       'SELECT *'
@@ -444,31 +465,6 @@ object DataModule2: TDataModule2
     DataSetOptions = []
     Left = 400
     Top = 608
-    FieldDefs = <
-      item
-        FieldName = 'IDgc'
-      end
-      item
-        FieldName = 'gcName'
-        FieldType = fftString
-        Size = 100
-      end
-      item
-        FieldName = 'tgName'
-        FieldType = fftString
-        Size = 50
-      end
-      item
-        FieldName = 'gcDescription'
-        FieldType = fftString
-        Size = 255
-      end
-      item
-        FieldName = 'gcPhoto'
-      end
-      item
-        FieldName = 'gcCost'
-      end>
   end
   object frxReport1: TfrxReport
     Version = '2027.1.0'
@@ -885,29 +881,6 @@ object DataModule2: TDataModule2
     DataSetOptions = []
     Left = 400
     Top = 704
-    FieldDefs = <
-      item
-        FieldName = 'IDoperation'
-      end
-      item
-        FieldName = 'oDateTime'
-        FieldType = fftDateTime
-      end
-      item
-        FieldName = 'oIsSale'
-      end
-      item
-        FieldName = 'opType'
-        FieldType = fftString
-      end
-      item
-        FieldName = 'scName'
-        FieldType = fftString
-        Size = 50
-      end
-      item
-        FieldName = 'oFullCost'
-      end>
   end
   object op_detail: TfrxDBDataset
     UserName = 'op_detail'
@@ -917,32 +890,6 @@ object DataModule2: TDataModule2
     DataSetOptions = []
     Left = 488
     Top = 704
-    FieldDefs = <
-      item
-        FieldName = 'IDgc'
-      end
-      item
-        FieldName = 'ocCount'
-      end
-      item
-        FieldName = 'IDoperation'
-      end
-      item
-        FieldName = 'gcName'
-        FieldType = fftString
-        Size = 100
-      end
-      item
-        FieldName = 'tgName'
-        FieldType = fftString
-        Size = 50
-      end
-      item
-        FieldName = 'ogcFCost'
-      end
-      item
-        FieldName = 'gcCost'
-      end>
   end
   object frxReport3: TfrxReport
     Version = '2027.1.0'
@@ -1254,29 +1201,6 @@ object DataModule2: TDataModule2
     DataSetOptions = []
     Left = 400
     Top = 760
-    FieldDefs = <
-      item
-        FieldName = 'IDstorage'
-      end
-      item
-        FieldName = 'IDgc'
-      end
-      item
-        FieldName = 'sCount'
-      end
-      item
-        FieldName = 'gcName'
-        FieldType = fftString
-        Size = 100
-      end
-      item
-        FieldName = 'IDtg'
-      end
-      item
-        FieldName = 'tgName'
-        FieldType = fftString
-        Size = 50
-      end>
   end
   object frxReport4: TfrxReport
     Version = '2027.1.0'
