@@ -1,0 +1,169 @@
+Dataset,Image,Resolution,Variant,Backend,Algorithm,Threads,Ksize,Time_ms,Speedup,Speedup_vs_Classic,Check
+1,"input_1.bmp","1280x720",Classic,Seq,"Mean Classic (seq)",1,5,85.3773,1.0000,1.0000,OK
+1,"input_1.bmp","1280x720",Classic,Seq,"Mean Classic (seq)",1,9,241.9086,1.0000,1.0000,OK
+1,"input_1.bmp","1280x720",Classic,Seq,"Mean Classic (seq)",1,13,486.5867,1.0000,1.0000,OK
+1,"input_1.bmp","1280x720",Classic,OpenMP,"Mean Classic OpenMP",2,5,44.1976,1.9317,1.9317,OK
+1,"input_1.bmp","1280x720",Classic,OpenMP,"Mean Classic OpenMP",2,9,120.6341,2.0053,2.0053,OK
+1,"input_1.bmp","1280x720",Classic,OpenMP,"Mean Classic OpenMP",2,13,245.1981,1.9845,1.9845,OK
+1,"input_1.bmp","1280x720",Classic,OpenMP,"Mean Classic OpenMP",3,5,29.9690,2.8489,2.8489,OK
+1,"input_1.bmp","1280x720",Classic,OpenMP,"Mean Classic OpenMP",3,9,87.5406,2.7634,2.7634,OK
+1,"input_1.bmp","1280x720",Classic,OpenMP,"Mean Classic OpenMP",3,13,167.4086,2.9066,2.9066,OK
+1,"input_1.bmp","1280x720",Classic,OpenMP,"Mean Classic OpenMP",4,5,23.2964,3.6648,3.6648,OK
+1,"input_1.bmp","1280x720",Classic,OpenMP,"Mean Classic OpenMP",4,9,61.6689,3.9227,3.9227,OK
+1,"input_1.bmp","1280x720",Classic,OpenMP,"Mean Classic OpenMP",4,13,125.4763,3.8779,3.8779,OK
+1,"input_1.bmp","1280x720",Classic,oneTBB,"Mean Classic oneTBB",2,5,43.3028,1.9716,1.9716,OK
+1,"input_1.bmp","1280x720",Classic,oneTBB,"Mean Classic oneTBB",2,9,120.6637,2.0048,2.0048,OK
+1,"input_1.bmp","1280x720",Classic,oneTBB,"Mean Classic oneTBB",2,13,241.5475,2.0145,2.0145,OK
+1,"input_1.bmp","1280x720",Classic,oneTBB,"Mean Classic oneTBB",3,5,29.1864,2.9252,2.9252,OK
+1,"input_1.bmp","1280x720",Classic,oneTBB,"Mean Classic oneTBB",3,9,81.2439,2.9776,2.9776,OK
+1,"input_1.bmp","1280x720",Classic,oneTBB,"Mean Classic oneTBB",3,13,162.7285,2.9902,2.9902,OK
+1,"input_1.bmp","1280x720",Classic,oneTBB,"Mean Classic oneTBB",4,5,22.7225,3.7574,3.7574,OK
+1,"input_1.bmp","1280x720",Classic,oneTBB,"Mean Classic oneTBB",4,9,61.8112,3.9137,3.9137,OK
+1,"input_1.bmp","1280x720",Classic,oneTBB,"Mean Classic oneTBB",4,13,126.7039,3.8403,3.8403,OK
+1,"input_1.bmp","1280x720",Fast,Seq,"Mean Fast Rec (seq)",1,5,44.4897,1.0000,1.9190,OK
+1,"input_1.bmp","1280x720",Fast,Seq,"Mean Fast Rec (seq)",1,9,68.3824,1.0000,3.5376,OK
+1,"input_1.bmp","1280x720",Fast,Seq,"Mean Fast Rec (seq)",1,13,93.5193,1.0000,5.2031,OK
+1,"input_1.bmp","1280x720",Fast,OpenMP,"Mean Fast Rec OpenMP",2,5,23.0309,1.9317,3.7071,OK
+1,"input_1.bmp","1280x720",Fast,OpenMP,"Mean Fast Rec OpenMP",2,9,36.2076,1.8886,6.6812,OK
+1,"input_1.bmp","1280x720",Fast,OpenMP,"Mean Fast Rec OpenMP",2,13,49.0932,1.9049,9.9115,OK
+1,"input_1.bmp","1280x720",Fast,OpenMP,"Mean Fast Rec OpenMP",3,5,16.9643,2.6226,5.0328,OK
+1,"input_1.bmp","1280x720",Fast,OpenMP,"Mean Fast Rec OpenMP",3,9,25.5575,2.6756,9.4653,OK
+1,"input_1.bmp","1280x720",Fast,OpenMP,"Mean Fast Rec OpenMP",3,13,37.7035,2.4804,12.9056,OK
+1,"input_1.bmp","1280x720",Fast,OpenMP,"Mean Fast Rec OpenMP",4,5,15.0197,2.9621,5.6843,OK
+1,"input_1.bmp","1280x720",Fast,OpenMP,"Mean Fast Rec OpenMP",4,9,20.5125,3.3337,11.7932,OK
+1,"input_1.bmp","1280x720",Fast,OpenMP,"Mean Fast Rec OpenMP",4,13,25.3623,3.6873,19.1854,OK
+1,"input_1.bmp","1280x720",Fast,oneTBB,"Mean Fast Rec oneTBB",2,5,23.3832,1.9026,3.6512,OK
+1,"input_1.bmp","1280x720",Fast,oneTBB,"Mean Fast Rec oneTBB",2,9,34.6732,1.9722,6.9768,OK
+1,"input_1.bmp","1280x720",Fast,oneTBB,"Mean Fast Rec oneTBB",2,13,47.6211,1.9638,10.2179,OK
+1,"input_1.bmp","1280x720",Fast,oneTBB,"Mean Fast Rec oneTBB",3,5,15.8119,2.8137,5.3996,OK
+1,"input_1.bmp","1280x720",Fast,oneTBB,"Mean Fast Rec oneTBB",3,9,23.7512,2.8791,10.1851,OK
+1,"input_1.bmp","1280x720",Fast,oneTBB,"Mean Fast Rec oneTBB",3,13,32.1725,2.9068,15.1243,OK
+1,"input_1.bmp","1280x720",Fast,oneTBB,"Mean Fast Rec oneTBB",4,5,12.8165,3.4713,6.6615,OK
+1,"input_1.bmp","1280x720",Fast,oneTBB,"Mean Fast Rec oneTBB",4,9,17.9383,3.8121,13.4856,OK
+1,"input_1.bmp","1280x720",Fast,oneTBB,"Mean Fast Rec oneTBB",4,13,25.2244,3.7075,19.2903,OK
+2,"input_2.bmp","1920x1080",Classic,Seq,"Mean Classic (seq)",1,5,189.8502,1.0000,1.0000,OK
+2,"input_2.bmp","1920x1080",Classic,Seq,"Mean Classic (seq)",1,9,529.2794,1.0000,1.0000,OK
+2,"input_2.bmp","1920x1080",Classic,Seq,"Mean Classic (seq)",1,13,1054.6889,1.0000,1.0000,OK
+2,"input_2.bmp","1920x1080",Classic,OpenMP,"Mean Classic OpenMP",2,5,97.0895,1.9554,1.9554,OK
+2,"input_2.bmp","1920x1080",Classic,OpenMP,"Mean Classic OpenMP",2,9,266.6755,1.9847,1.9847,OK
+2,"input_2.bmp","1920x1080",Classic,OpenMP,"Mean Classic OpenMP",2,13,530.9852,1.9863,1.9863,OK
+2,"input_2.bmp","1920x1080",Classic,OpenMP,"Mean Classic OpenMP",3,5,65.6688,2.8910,2.8910,OK
+2,"input_2.bmp","1920x1080",Classic,OpenMP,"Mean Classic OpenMP",3,9,178.9499,2.9577,2.9577,OK
+2,"input_2.bmp","1920x1080",Classic,OpenMP,"Mean Classic OpenMP",3,13,357.9312,2.9466,2.9466,OK
+2,"input_2.bmp","1920x1080",Classic,OpenMP,"Mean Classic OpenMP",4,5,51.5373,3.6837,3.6837,OK
+2,"input_2.bmp","1920x1080",Classic,OpenMP,"Mean Classic OpenMP",4,9,135.2120,3.9144,3.9144,OK
+2,"input_2.bmp","1920x1080",Classic,OpenMP,"Mean Classic OpenMP",4,13,282.5416,3.7329,3.7329,OK
+2,"input_2.bmp","1920x1080",Classic,oneTBB,"Mean Classic oneTBB",2,5,96.8542,1.9602,1.9602,OK
+2,"input_2.bmp","1920x1080",Classic,oneTBB,"Mean Classic oneTBB",2,9,267.1832,1.9810,1.9810,OK
+2,"input_2.bmp","1920x1080",Classic,oneTBB,"Mean Classic oneTBB",2,13,520.2032,2.0275,2.0275,OK
+2,"input_2.bmp","1920x1080",Classic,oneTBB,"Mean Classic oneTBB",3,5,64.7564,2.9318,2.9318,OK
+2,"input_2.bmp","1920x1080",Classic,oneTBB,"Mean Classic oneTBB",3,9,178.3430,2.9678,2.9678,OK
+2,"input_2.bmp","1920x1080",Classic,oneTBB,"Mean Classic oneTBB",3,13,355.7573,2.9646,2.9646,OK
+2,"input_2.bmp","1920x1080",Classic,oneTBB,"Mean Classic oneTBB",4,5,49.5829,3.8289,3.8289,OK
+2,"input_2.bmp","1920x1080",Classic,oneTBB,"Mean Classic oneTBB",4,9,136.0048,3.8916,3.8916,OK
+2,"input_2.bmp","1920x1080",Classic,oneTBB,"Mean Classic oneTBB",4,13,274.4518,3.8429,3.8429,OK
+2,"input_2.bmp","1920x1080",Fast,Seq,"Mean Fast Rec (seq)",1,5,100.0350,1.0000,1.8978,OK
+2,"input_2.bmp","1920x1080",Fast,Seq,"Mean Fast Rec (seq)",1,9,152.9287,1.0000,3.4610,OK
+2,"input_2.bmp","1920x1080",Fast,Seq,"Mean Fast Rec (seq)",1,13,210.4879,1.0000,5.0107,OK
+2,"input_2.bmp","1920x1080",Fast,OpenMP,"Mean Fast Rec OpenMP",2,5,52.3281,1.9117,3.6281,OK
+2,"input_2.bmp","1920x1080",Fast,OpenMP,"Mean Fast Rec OpenMP",2,9,79.8685,1.9148,6.6269,OK
+2,"input_2.bmp","1920x1080",Fast,OpenMP,"Mean Fast Rec OpenMP",2,13,105.8872,1.9879,9.9605,OK
+2,"input_2.bmp","1920x1080",Fast,OpenMP,"Mean Fast Rec OpenMP",3,5,35.2715,2.8361,5.3825,OK
+2,"input_2.bmp","1920x1080",Fast,OpenMP,"Mean Fast Rec OpenMP",3,9,52.8092,2.8959,10.0225,OK
+2,"input_2.bmp","1920x1080",Fast,OpenMP,"Mean Fast Rec OpenMP",3,13,71.2604,2.9538,14.8005,OK
+2,"input_2.bmp","1920x1080",Fast,OpenMP,"Mean Fast Rec OpenMP",4,5,28.1798,3.5499,6.7371,OK
+2,"input_2.bmp","1920x1080",Fast,OpenMP,"Mean Fast Rec OpenMP",4,9,43.6467,3.5038,12.1264,OK
+2,"input_2.bmp","1920x1080",Fast,OpenMP,"Mean Fast Rec OpenMP",4,13,60.6568,3.4701,17.3878,OK
+2,"input_2.bmp","1920x1080",Fast,oneTBB,"Mean Fast Rec oneTBB",2,5,50.3972,1.9849,3.7671,OK
+2,"input_2.bmp","1920x1080",Fast,oneTBB,"Mean Fast Rec oneTBB",2,9,78.0558,1.9592,6.7808,OK
+2,"input_2.bmp","1920x1080",Fast,oneTBB,"Mean Fast Rec oneTBB",2,13,105.5796,1.9936,9.9895,OK
+2,"input_2.bmp","1920x1080",Fast,oneTBB,"Mean Fast Rec oneTBB",3,5,34.9334,2.8636,5.4346,OK
+2,"input_2.bmp","1920x1080",Fast,oneTBB,"Mean Fast Rec oneTBB",3,9,52.6120,2.9067,10.0600,OK
+2,"input_2.bmp","1920x1080",Fast,oneTBB,"Mean Fast Rec oneTBB",3,13,71.2033,2.9562,14.8124,OK
+2,"input_2.bmp","1920x1080",Fast,oneTBB,"Mean Fast Rec oneTBB",4,5,26.7053,3.7459,7.1091,OK
+2,"input_2.bmp","1920x1080",Fast,oneTBB,"Mean Fast Rec oneTBB",4,9,42.3095,3.6145,12.5097,OK
+2,"input_2.bmp","1920x1080",Fast,oneTBB,"Mean Fast Rec oneTBB",4,13,61.8114,3.4053,17.0630,OK
+3,"input_3.bmp","2560x1440",Classic,Seq,"Mean Classic (seq)",1,5,331.0218,1.0000,1.0000,OK
+3,"input_3.bmp","2560x1440",Classic,Seq,"Mean Classic (seq)",1,9,932.2361,1.0000,1.0000,OK
+3,"input_3.bmp","2560x1440",Classic,Seq,"Mean Classic (seq)",1,13,1825.6533,1.0000,1.0000,OK
+3,"input_3.bmp","2560x1440",Classic,OpenMP,"Mean Classic OpenMP",2,5,169.1735,1.9567,1.9567,OK
+3,"input_3.bmp","2560x1440",Classic,OpenMP,"Mean Classic OpenMP",2,9,468.7423,1.9888,1.9888,OK
+3,"input_3.bmp","2560x1440",Classic,OpenMP,"Mean Classic OpenMP",2,13,925.1773,1.9733,1.9733,OK
+3,"input_3.bmp","2560x1440",Classic,OpenMP,"Mean Classic OpenMP",3,5,115.1794,2.8740,2.8740,OK
+3,"input_3.bmp","2560x1440",Classic,OpenMP,"Mean Classic OpenMP",3,9,316.3013,2.9473,2.9473,OK
+3,"input_3.bmp","2560x1440",Classic,OpenMP,"Mean Classic OpenMP",3,13,628.4996,2.9048,2.9048,OK
+3,"input_3.bmp","2560x1440",Classic,OpenMP,"Mean Classic OpenMP",4,5,87.8960,3.7661,3.7661,OK
+3,"input_3.bmp","2560x1440",Classic,OpenMP,"Mean Classic OpenMP",4,9,238.9385,3.9016,3.9016,OK
+3,"input_3.bmp","2560x1440",Classic,OpenMP,"Mean Classic OpenMP",4,13,484.0291,3.7718,3.7718,OK
+3,"input_3.bmp","2560x1440",Classic,oneTBB,"Mean Classic oneTBB",2,5,169.6913,1.9507,1.9507,OK
+3,"input_3.bmp","2560x1440",Classic,oneTBB,"Mean Classic oneTBB",2,9,469.4214,1.9859,1.9859,OK
+3,"input_3.bmp","2560x1440",Classic,oneTBB,"Mean Classic oneTBB",2,13,932.5731,1.9577,1.9577,OK
+3,"input_3.bmp","2560x1440",Classic,oneTBB,"Mean Classic oneTBB",3,5,114.4896,2.8913,2.8913,OK
+3,"input_3.bmp","2560x1440",Classic,oneTBB,"Mean Classic oneTBB",3,9,316.6738,2.9438,2.9438,OK
+3,"input_3.bmp","2560x1440",Classic,oneTBB,"Mean Classic oneTBB",3,13,620.0026,2.9446,2.9446,OK
+3,"input_3.bmp","2560x1440",Classic,oneTBB,"Mean Classic oneTBB",4,5,86.3317,3.8343,3.8343,OK
+3,"input_3.bmp","2560x1440",Classic,oneTBB,"Mean Classic oneTBB",4,9,242.6079,3.8426,3.8426,OK
+3,"input_3.bmp","2560x1440",Classic,oneTBB,"Mean Classic oneTBB",4,13,479.1025,3.8106,3.8106,OK
+3,"input_3.bmp","2560x1440",Fast,Seq,"Mean Fast Rec (seq)",1,5,175.3446,1.0000,1.8878,OK
+3,"input_3.bmp","2560x1440",Fast,Seq,"Mean Fast Rec (seq)",1,9,269.2675,1.0000,3.4621,OK
+3,"input_3.bmp","2560x1440",Fast,Seq,"Mean Fast Rec (seq)",1,13,371.5171,1.0000,4.9140,OK
+3,"input_3.bmp","2560x1440",Fast,OpenMP,"Mean Fast Rec OpenMP",2,5,90.2338,1.9432,3.6685,OK
+3,"input_3.bmp","2560x1440",Fast,OpenMP,"Mean Fast Rec OpenMP",2,9,137.3961,1.9598,6.7850,OK
+3,"input_3.bmp","2560x1440",Fast,OpenMP,"Mean Fast Rec OpenMP",2,13,184.4334,2.0144,9.8987,OK
+3,"input_3.bmp","2560x1440",Fast,OpenMP,"Mean Fast Rec OpenMP",3,5,61.1440,2.8677,5.4138,OK
+3,"input_3.bmp","2560x1440",Fast,OpenMP,"Mean Fast Rec OpenMP",3,9,92.4636,2.9121,10.0822,OK
+3,"input_3.bmp","2560x1440",Fast,OpenMP,"Mean Fast Rec OpenMP",3,13,125.3949,2.9628,14.5592,OK
+3,"input_3.bmp","2560x1440",Fast,OpenMP,"Mean Fast Rec OpenMP",4,5,48.3580,3.6260,6.8452,OK
+3,"input_3.bmp","2560x1440",Fast,OpenMP,"Mean Fast Rec OpenMP",4,9,70.7736,3.8046,13.1721,OK
+3,"input_3.bmp","2560x1440",Fast,OpenMP,"Mean Fast Rec OpenMP",4,13,94.6265,3.9261,19.2933,OK
+3,"input_3.bmp","2560x1440",Fast,oneTBB,"Mean Fast Rec oneTBB",2,5,90.1277,1.9455,3.6728,OK
+3,"input_3.bmp","2560x1440",Fast,oneTBB,"Mean Fast Rec oneTBB",2,9,146.0781,1.8433,6.3818,OK
+3,"input_3.bmp","2560x1440",Fast,oneTBB,"Mean Fast Rec oneTBB",2,13,186.1358,1.9959,9.8082,OK
+3,"input_3.bmp","2560x1440",Fast,oneTBB,"Mean Fast Rec oneTBB",3,5,60.5003,2.8982,5.4714,OK
+3,"input_3.bmp","2560x1440",Fast,oneTBB,"Mean Fast Rec oneTBB",3,9,91.8002,2.9332,10.1551,OK
+3,"input_3.bmp","2560x1440",Fast,oneTBB,"Mean Fast Rec oneTBB",3,13,125.0318,2.9714,14.6015,OK
+3,"input_3.bmp","2560x1440",Fast,oneTBB,"Mean Fast Rec oneTBB",4,5,46.4193,3.7774,7.1311,OK
+3,"input_3.bmp","2560x1440",Fast,oneTBB,"Mean Fast Rec oneTBB",4,9,69.5054,3.8741,13.4124,OK
+3,"input_3.bmp","2560x1440",Fast,oneTBB,"Mean Fast Rec oneTBB",4,13,93.7138,3.9644,19.4812,OK
+4,"input_4.bmp","3840x2160",Classic,Seq,"Mean Classic (seq)",1,5,734.2908,1.0000,1.0000,OK
+4,"input_4.bmp","3840x2160",Classic,Seq,"Mean Classic (seq)",1,9,2080.5646,1.0000,1.0000,OK
+4,"input_4.bmp","3840x2160",Classic,Seq,"Mean Classic (seq)",1,13,4101.5733,1.0000,1.0000,OK
+4,"input_4.bmp","3840x2160",Classic,OpenMP,"Mean Classic OpenMP",2,5,379.1365,1.9367,1.9367,OK
+4,"input_4.bmp","3840x2160",Classic,OpenMP,"Mean Classic OpenMP",2,9,1056.7102,1.9689,1.9689,OK
+4,"input_4.bmp","3840x2160",Classic,OpenMP,"Mean Classic OpenMP",2,13,2081.3752,1.9706,1.9706,OK
+4,"input_4.bmp","3840x2160",Classic,OpenMP,"Mean Classic OpenMP",3,5,257.6305,2.8502,2.8502,OK
+4,"input_4.bmp","3840x2160",Classic,OpenMP,"Mean Classic OpenMP",3,9,707.3486,2.9414,2.9414,OK
+4,"input_4.bmp","3840x2160",Classic,OpenMP,"Mean Classic OpenMP",3,13,1400.8739,2.9279,2.9279,OK
+4,"input_4.bmp","3840x2160",Classic,OpenMP,"Mean Classic OpenMP",4,5,193.2084,3.8005,3.8005,OK
+4,"input_4.bmp","3840x2160",Classic,OpenMP,"Mean Classic OpenMP",4,9,532.9080,3.9042,3.9042,OK
+4,"input_4.bmp","3840x2160",Classic,OpenMP,"Mean Classic OpenMP",4,13,1081.1421,3.7937,3.7937,OK
+4,"input_4.bmp","3840x2160",Classic,oneTBB,"Mean Classic oneTBB",2,5,375.6858,1.9545,1.9545,OK
+4,"input_4.bmp","3840x2160",Classic,oneTBB,"Mean Classic oneTBB",2,9,1051.8441,1.9780,1.9780,OK
+4,"input_4.bmp","3840x2160",Classic,oneTBB,"Mean Classic oneTBB",2,13,2073.1704,1.9784,1.9784,OK
+4,"input_4.bmp","3840x2160",Classic,oneTBB,"Mean Classic oneTBB",3,5,252.5025,2.9081,2.9081,OK
+4,"input_4.bmp","3840x2160",Classic,oneTBB,"Mean Classic oneTBB",3,9,702.4427,2.9619,2.9619,OK
+4,"input_4.bmp","3840x2160",Classic,oneTBB,"Mean Classic oneTBB",3,13,1403.3593,2.9227,2.9227,OK
+4,"input_4.bmp","3840x2160",Classic,oneTBB,"Mean Classic oneTBB",4,5,194.2795,3.7796,3.7796,OK
+4,"input_4.bmp","3840x2160",Classic,oneTBB,"Mean Classic oneTBB",4,9,532.4540,3.9075,3.9075,OK
+4,"input_4.bmp","3840x2160",Classic,oneTBB,"Mean Classic oneTBB",4,13,1087.4950,3.7716,3.7716,OK
+4,"input_4.bmp","3840x2160",Fast,Seq,"Mean Fast Rec (seq)",1,5,385.2576,1.0000,1.9060,OK
+4,"input_4.bmp","3840x2160",Fast,Seq,"Mean Fast Rec (seq)",1,9,601.1847,1.0000,3.4608,OK
+4,"input_4.bmp","3840x2160",Fast,Seq,"Mean Fast Rec (seq)",1,13,818.9091,1.0000,5.0086,OK
+4,"input_4.bmp","3840x2160",Fast,OpenMP,"Mean Fast Rec OpenMP",2,5,198.0342,1.9454,3.7079,OK
+4,"input_4.bmp","3840x2160",Fast,OpenMP,"Mean Fast Rec OpenMP",2,9,303.2973,1.9822,6.8598,OK
+4,"input_4.bmp","3840x2160",Fast,OpenMP,"Mean Fast Rec OpenMP",2,13,411.2061,1.9915,9.9745,OK
+4,"input_4.bmp","3840x2160",Fast,OpenMP,"Mean Fast Rec OpenMP",3,5,134.2690,2.8693,5.4688,OK
+4,"input_4.bmp","3840x2160",Fast,OpenMP,"Mean Fast Rec OpenMP",3,9,205.9784,2.9187,10.1009,OK
+4,"input_4.bmp","3840x2160",Fast,OpenMP,"Mean Fast Rec OpenMP",3,13,274.8434,2.9795,14.9233,OK
+4,"input_4.bmp","3840x2160",Fast,OpenMP,"Mean Fast Rec OpenMP",4,5,104.6399,3.6817,7.0173,OK
+4,"input_4.bmp","3840x2160",Fast,OpenMP,"Mean Fast Rec OpenMP",4,9,154.9896,3.8789,13.4239,OK
+4,"input_4.bmp","3840x2160",Fast,OpenMP,"Mean Fast Rec OpenMP",4,13,211.1676,3.8780,19.4233,OK
+4,"input_4.bmp","3840x2160",Fast,oneTBB,"Mean Fast Rec oneTBB",2,5,199.5345,1.9308,3.6800,OK
+4,"input_4.bmp","3840x2160",Fast,oneTBB,"Mean Fast Rec oneTBB",2,9,305.5850,1.9673,6.8085,OK
+4,"input_4.bmp","3840x2160",Fast,oneTBB,"Mean Fast Rec oneTBB",2,13,409.3982,2.0003,10.0185,OK
+4,"input_4.bmp","3840x2160",Fast,oneTBB,"Mean Fast Rec oneTBB",3,5,134.8007,2.8580,5.4472,OK
+4,"input_4.bmp","3840x2160",Fast,oneTBB,"Mean Fast Rec oneTBB",3,9,202.0361,2.9756,10.2980,OK
+4,"input_4.bmp","3840x2160",Fast,oneTBB,"Mean Fast Rec oneTBB",3,13,275.9543,2.9676,14.8632,OK
+4,"input_4.bmp","3840x2160",Fast,oneTBB,"Mean Fast Rec oneTBB",4,5,101.0957,3.8108,7.2633,OK
+4,"input_4.bmp","3840x2160",Fast,oneTBB,"Mean Fast Rec oneTBB",4,9,155.2007,3.8736,13.4056,OK
+4,"input_4.bmp","3840x2160",Fast,oneTBB,"Mean Fast Rec oneTBB",4,13,208.9400,3.9194,19.6304,OK
