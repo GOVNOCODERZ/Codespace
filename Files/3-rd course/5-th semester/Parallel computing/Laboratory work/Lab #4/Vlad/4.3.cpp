@@ -119,35 +119,69 @@ static void GrayscaleRow(RGBTRIPLE** in, uint8_t** bimg, int W, int y) {
     }
 }
 
-static inline void CalcPixelFeatures(uint8_t** bimg, int W, int H, int rad, int y, int x, double invSize,
+// Предвычисленные таблицы вероятностей и p*log2(p) для окна (2*rad+1)^2 (до 81 элемента)
+struct FeatureLUT {
+    double invSize;
+    double p[100];
+    double p2[100];
+    double pLog2p[100];
+
+    explicit FeatureLUT(int rad) {
+        int sz = (2 * rad + 1) * (2 * rad + 1);
+        invSize = 1.0 / sz;
+        p[0] = p2[0] = pLog2p[0] = 0.0;
+        for (int c = 1; c <= sz; c++) {
+            double pr = c * invSize;
+            p[c] = pr;
+            p2[c] = pr * pr;
+            pLog2p[c] = pr * log2(pr);
+        }
+    }
+};
+
+static inline void CalcPixelFeatures(const uint8_t* const* rows, int W, int rad, int x, const FeatureLUT& lut,
                                      double& outM2, double& outR, double& outU, double& outE) {
-    int hist[256] = {};
-    for (int dy = -rad; dy <= rad; dy++) {
-        int ky = y + dy;
-        if (ky < 0) ky = 0;
-        if (ky > H - 1) ky = H - 1;
-        const uint8_t* row = bimg[ky];
-        for (int dx = -rad; dx <= rad; dx++) {
-            int kx = x + dx;
-            if (kx < 0) kx = 0;
-            if (kx > W - 1) kx = W - 1;
-            hist[row[kx]]++;
+    const int K = 2 * rad + 1;
+    uint8_t hist[256] = {};
+    int sumI = 0, lo = 255, hi = 0;
+
+    if (x >= rad && x < W - rad) {
+        int x0 = x - rad;
+        for (int ry = 0; ry < K; ry++) {
+            const uint8_t* row = rows[ry] + x0;
+            for (int dx = 0; dx < K; dx++) {
+                int v = row[dx];
+                hist[v]++;
+                sumI += v;
+                if (v < lo) lo = v;
+                if (v > hi) hi = v;
+            }
+        }
+    } else {
+        for (int ry = 0; ry < K; ry++) {
+            const uint8_t* row = rows[ry];
+            for (int dx = -rad; dx <= rad; dx++) {
+                int kx = x + dx;
+                if (kx < 0) kx = 0;
+                if (kx > W - 1) kx = W - 1;
+                int v = row[kx];
+                hist[v]++;
+                sumI += v;
+                if (v < lo) lo = v;
+                if (v > hi) hi = v;
+            }
         }
     }
 
-    int sumI = 0;
-    for (int i = 0; i < 256; i++)
-        sumI += hist[i] * i;
-    double m = sumI * invSize;
-
+    double m = sumI * lut.invSize;
     double m2 = 0.0, u = 0.0, e = 0.0;
-    for (int i = 0; i < 256; i++) {
-        if (hist[i] != 0) {
-            double p = hist[i] * invSize;
+    for (int i = lo; i <= hi; i++) {
+        int c = hist[i];
+        if (c != 0) {
             double d = i - m;
-            m2 += d * d * p;
-            u  += p * p;
-            e  += p * log2(p);
+            m2 += d * d * lut.p[c];
+            u  += lut.p2[c];
+            e  += lut.pLog2p[c];
         }
     }
     outM2 = m2;
@@ -156,18 +190,30 @@ static inline void CalcPixelFeatures(uint8_t** bimg, int W, int H, int rad, int 
     outE  = (e == 0.0) ? 0.0 : -e;
 }
 
-static void FeaturesRow(WorkBufs& wb, int rad, int y) {
-    double invSize = 1.0 / ((2 * rad + 1) * (2 * rad + 1));
+static void FeaturesRow(WorkBufs& wb, int rad, int y, const FeatureLUT& lut) {
+    const uint8_t* rows[12];
+    for (int dy = -rad; dy <= rad; dy++) {
+        int ky = y + dy;
+        if (ky < 0) ky = 0;
+        if (ky > wb.H - 1) ky = wb.H - 1;
+        rows[dy + rad] = wb.bimg[ky];
+    }
     for (int x = 0; x < wb.W; x++)
-        CalcPixelFeatures(wb.bimg, wb.W, wb.H, rad, y, x, invSize,
+        CalcPixelFeatures(rows, wb.W, rad, x, lut,
                           wb.M2[y][x], wb.R[y][x], wb.U[y][x], wb.E[y][x]);
 }
 
-static void FeaturesRowMinMax(WorkBufs& wb, int rad, int y, MinMax4& mm) {
-    double invSize = 1.0 / ((2 * rad + 1) * (2 * rad + 1));
+static void FeaturesRowMinMax(WorkBufs& wb, int rad, int y, const FeatureLUT& lut, MinMax4& mm) {
+    const uint8_t* rows[12];
+    for (int dy = -rad; dy <= rad; dy++) {
+        int ky = y + dy;
+        if (ky < 0) ky = 0;
+        if (ky > wb.H - 1) ky = wb.H - 1;
+        rows[dy + rad] = wb.bimg[ky];
+    }
     for (int x = 0; x < wb.W; x++) {
         double m2, r, u, e;
-        CalcPixelFeatures(wb.bimg, wb.W, wb.H, rad, y, x, invSize, m2, r, u, e);
+        CalcPixelFeatures(rows, wb.W, rad, x, lut, m2, r, u, e);
         wb.M2[y][x] = m2; wb.R[y][x] = r; wb.U[y][x] = u; wb.E[y][x] = e;
         mm.Update(m2, r, u, e);
     }
@@ -184,8 +230,9 @@ static void BuildMapsRow(WorkBufs& wb, const Thresholds4& t, int y) {
 
 // MARK: 1. Последовательная реализация
 static void TextureSeq(RGBTRIPLE** in, WorkBufs& wb, int rad, double k1, double k2) {
+    FeatureLUT lut(rad);
     for (int y = 0; y < wb.H; y++) GrayscaleRow(in, wb.bimg, wb.W, y);
-    for (int y = 0; y < wb.H; y++) FeaturesRow(wb, rad, y);
+    for (int y = 0; y < wb.H; y++) FeaturesRow(wb, rad, y, lut);
 
     MinMax4 mm;
     for (int y = 0; y < wb.H; y++)
@@ -198,11 +245,12 @@ static void TextureSeq(RGBTRIPLE** in, WorkBufs& wb, int rad, double k1, double 
 
 // MARK: 2. Реализация OpenMP
 static void TextureOmp(RGBTRIPLE** in, WorkBufs& wb, int rad, double k1, double k2) {
+    FeatureLUT lut(rad);
 #pragma omp parallel for schedule(static)
     for (int y = 0; y < wb.H; y++) GrayscaleRow(in, wb.bimg, wb.W, y);
 
 #pragma omp parallel for schedule(static)
-    for (int y = 0; y < wb.H; y++) FeaturesRow(wb, rad, y);
+    for (int y = 0; y < wb.H; y++) FeaturesRow(wb, rad, y, lut);
 
     double minM2 = DBL_MAX, maxM2 = -DBL_MAX;
     double minR  = DBL_MAX, maxR  = -DBL_MAX;
@@ -245,11 +293,12 @@ public:
 };
 
 static void TextureTbb(RGBTRIPLE** in, WorkBufs& wb, int rad, double k1, double k2) {
+    FeatureLUT lut(rad);
     tbb::parallel_for(tbb::blocked_range<int>(0, wb.H), [&](const tbb::blocked_range<int>& r) {
         for (int y = r.begin(); y < r.end(); y++) GrayscaleRow(in, wb.bimg, wb.W, y);
     });
     tbb::parallel_for(tbb::blocked_range<int>(0, wb.H), [&](const tbb::blocked_range<int>& r) {
-        for (int y = r.begin(); y < r.end(); y++) FeaturesRow(wb, rad, y);
+        for (int y = r.begin(); y < r.end(); y++) FeaturesRow(wb, rad, y, lut);
     });
 
     MinMaxReducer red(wb);
@@ -265,25 +314,27 @@ static void TextureTbb(RGBTRIPLE** in, WorkBufs& wb, int rad, double k1, double 
 class FusedFeaturesReducer {
     WorkBufs& wb;
     int rad;
+    const FeatureLUT& lut;
 public:
     MinMax4 mm;
-    FusedFeaturesReducer(WorkBufs& wb_, int rad_) : wb(wb_), rad(rad_) {}
-    FusedFeaturesReducer(FusedFeaturesReducer& other, tbb::split) : wb(other.wb), rad(other.rad) {}
+    FusedFeaturesReducer(WorkBufs& wb_, int rad_, const FeatureLUT& lut_) : wb(wb_), rad(rad_), lut(lut_) {}
+    FusedFeaturesReducer(FusedFeaturesReducer& other, tbb::split) : wb(other.wb), rad(other.rad), lut(other.lut) {}
     void operator()(const tbb::blocked_range<int>& r) {
         MinMax4 local = mm;
         for (int y = r.begin(); y < r.end(); y++)
-            FeaturesRowMinMax(wb, rad, y, local);
+            FeaturesRowMinMax(wb, rad, y, lut, local);
         mm = local;
     }
     void join(const FusedFeaturesReducer& rhs) { mm.Merge(rhs.mm); }
 };
 
 static void TextureTbbFused(RGBTRIPLE** in, WorkBufs& wb, int rad, double k1, double k2) {
+    FeatureLUT lut(rad);
     tbb::parallel_for(tbb::blocked_range<int>(0, wb.H), [&](const tbb::blocked_range<int>& r) {
         for (int y = r.begin(); y < r.end(); y++) GrayscaleRow(in, wb.bimg, wb.W, y);
     });
 
-    FusedFeaturesReducer red(wb, rad);
+    FusedFeaturesReducer red(wb, rad, lut);
     tbb::parallel_reduce(tbb::blocked_range<int>(0, wb.H), red);
     Thresholds4 t = CalcThresholds(red.mm, k1, k2);
 

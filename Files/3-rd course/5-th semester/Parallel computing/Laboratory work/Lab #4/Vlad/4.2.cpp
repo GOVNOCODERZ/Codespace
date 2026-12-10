@@ -23,9 +23,11 @@
 
 using namespace std;
 
-// MARK: Сортировка Шелла и обработка строки (из лаб. 3)
+// MARK: Сортировка Шелла и обработка строки (из лаб. 3, шаги Циуры + быстрый обход внутри кадра)
 static void ShellSort(uint8_t* a, int n) {
-    for (int gap = n / 2; gap > 0; gap /= 2)
+    static const int gaps[] = { 132, 57, 23, 10, 4, 1 };
+    for (int gap : gaps) {
+        if (gap >= n) continue;
         for (int i = gap; i < n; i++) {
             uint8_t tmp = a[i];
             int j = i;
@@ -35,63 +37,78 @@ static void ShellSort(uint8_t* a, int n) {
             }
             a[j] = tmp;
         }
+    }
 }
 
-static void MedianRow(RGBTRIPLE** in, RGBTRIPLE** out, int W, int H, int R, int y,
-                      uint8_t* bR, uint8_t* bG, uint8_t* bB) {
-    const int N = (2 * R + 1) * (2 * R + 1);
+static void MedianRow(RGBTRIPLE** in, RGBTRIPLE** out, int W, int H, int R, int y) {
+    const int K = 2 * R + 1;
+    const int N = K * K;
     const int mid = N / 2;
+
+    const RGBTRIPLE* rows[16];
+    for (int dy = -R; dy <= R; dy++) {
+        int ky = y + dy;
+        if (ky < 0) ky = 0;
+        if (ky > H - 1) ky = H - 1;
+        rows[dy + R] = in[ky];
+    }
+
+    uint8_t bR[256], bG[256], bB[256];
+    RGBTRIPLE* dst = out[y];
+
     for (int x = 0; x < W; x++) {
         int m = 0;
-        for (int dy = -R; dy <= R; dy++) {
-            int ky = y + dy;
-            if (ky < 0) ky = 0;
-            if (ky > H - 1) ky = H - 1;
-            for (int dx = -R; dx <= R; dx++) {
-                int kx = x + dx;
-                if (kx < 0) kx = 0;
-                if (kx > W - 1) kx = W - 1;
-                const RGBTRIPLE& p = in[ky][kx];
-                bR[m] = p.rgbtRed;
-                bG[m] = p.rgbtGreen;
-                bB[m] = p.rgbtBlue;
-                m++;
+        if (x >= R && x < W - R) {
+            int x0 = x - R;
+            for (int ry = 0; ry < K; ry++) {
+                const RGBTRIPLE* p = rows[ry] + x0;
+                for (int dx = 0; dx < K; dx++) {
+                    bR[m] = p[dx].rgbtRed;
+                    bG[m] = p[dx].rgbtGreen;
+                    bB[m] = p[dx].rgbtBlue;
+                    m++;
+                }
+            }
+        } else {
+            for (int ry = 0; ry < K; ry++) {
+                const RGBTRIPLE* row = rows[ry];
+                for (int dx = -R; dx <= R; dx++) {
+                    int kx = x + dx;
+                    if (kx < 0) kx = 0;
+                    if (kx > W - 1) kx = W - 1;
+                    const RGBTRIPLE& p = row[kx];
+                    bR[m] = p.rgbtRed;
+                    bG[m] = p.rgbtGreen;
+                    bB[m] = p.rgbtBlue;
+                    m++;
+                }
             }
         }
         ShellSort(bR, N);
         ShellSort(bG, N);
         ShellSort(bB, N);
-        out[y][x].rgbtRed   = bR[mid];
-        out[y][x].rgbtGreen = bG[mid];
-        out[y][x].rgbtBlue  = bB[mid];
+        dst[x].rgbtRed   = bR[mid];
+        dst[x].rgbtGreen = bG[mid];
+        dst[x].rgbtBlue  = bB[mid];
     }
 }
 
 // MARK: Реализации фильтра (распараллеливается только внешний цикл по строкам y)
 static void MedianSeq(RGBTRIPLE** in, RGBTRIPLE** out, int W, int H, int R) {
-    const int N = (2 * R + 1) * (2 * R + 1);
-    vector<uint8_t> bR(N), bG(N), bB(N);
     for (int y = 0; y < H; y++)
-        MedianRow(in, out, W, H, R, y, bR.data(), bG.data(), bB.data());
+        MedianRow(in, out, W, H, R, y);
 }
 
 static void MedianOmp(RGBTRIPLE** in, RGBTRIPLE** out, int W, int H, int R) {
-    const int N = (2 * R + 1) * (2 * R + 1);
-#pragma omp parallel
-    {
-        vector<uint8_t> bR(N), bG(N), bB(N);
-#pragma omp for schedule(static)
-        for (int y = 0; y < H; y++)
-            MedianRow(in, out, W, H, R, y, bR.data(), bG.data(), bB.data());
-    }
+#pragma omp parallel for schedule(static)
+    for (int y = 0; y < H; y++)
+        MedianRow(in, out, W, H, R, y);
 }
 
 static void MedianTbb(RGBTRIPLE** in, RGBTRIPLE** out, int W, int H, int R) {
-    const int N = (2 * R + 1) * (2 * R + 1);
     tbb::parallel_for(tbb::blocked_range<int>(0, H), [&](const tbb::blocked_range<int>& r) {
-        vector<uint8_t> bR(N), bG(N), bB(N);
         for (int y = r.begin(); y < r.end(); y++)
-            MedianRow(in, out, W, H, R, y, bR.data(), bG.data(), bB.data());
+            MedianRow(in, out, W, H, R, y);
     });
 }
 

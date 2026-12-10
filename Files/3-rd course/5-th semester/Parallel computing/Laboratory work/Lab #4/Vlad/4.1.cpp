@@ -85,17 +85,36 @@ static void AddOmpFor(float** a, float** b, float** c, int n) {
 
 static void AddOmpSections(float** a, float** b, float** c, int n) {
     int p = omp_get_max_threads();
-    int s1 = n / p, s2 = 2 * n / p, s3 = 3 * n / p;
+    if (p == 2) {
 #pragma omp parallel sections
-    {
+        {
 #pragma omp section
-        AddRows(a, b, c, 0, s1, n);
+            AddRows(a, b, c, 0, n / 2, n);
 #pragma omp section
-        if (p > 1) AddRows(a, b, c, s1, (p == 2) ? n : s2, n);
+            AddRows(a, b, c, n / 2, n, n);
+        }
+    } else if (p == 3) {
+#pragma omp parallel sections
+        {
 #pragma omp section
-        if (p > 2) AddRows(a, b, c, s2, (p == 3) ? n : s3, n);
+            AddRows(a, b, c, 0, n / 3, n);
 #pragma omp section
-        if (p > 3) AddRows(a, b, c, s3, n, n);
+            AddRows(a, b, c, n / 3, 2 * n / 3, n);
+#pragma omp section
+            AddRows(a, b, c, 2 * n / 3, n, n);
+        }
+    } else {
+#pragma omp parallel sections
+        {
+#pragma omp section
+            AddRows(a, b, c, 0, n / 4, n);
+#pragma omp section
+            AddRows(a, b, c, n / 4, 2 * n / 4, n);
+#pragma omp section
+            AddRows(a, b, c, 2 * n / 4, 3 * n / 4, n);
+#pragma omp section
+            AddRows(a, b, c, 3 * n / 4, n, n);
+        }
     }
 }
 
@@ -150,17 +169,36 @@ static void MulOmpFor(float** a, float** b, float** c, int n) {
 
 static void MulOmpSections(float** a, float** b, float** c, int n) {
     int p = omp_get_max_threads();
-    int s1 = n / p, s2 = 2 * n / p, s3 = 3 * n / p;
+    if (p == 2) {
 #pragma omp parallel sections
-    {
+        {
 #pragma omp section
-        MulRows(a, b, c, 0, s1, n);
+            MulRows(a, b, c, 0, n / 2, n);
 #pragma omp section
-        if (p > 1) MulRows(a, b, c, s1, (p == 2) ? n : s2, n);
+            MulRows(a, b, c, n / 2, n, n);
+        }
+    } else if (p == 3) {
+#pragma omp parallel sections
+        {
 #pragma omp section
-        if (p > 2) MulRows(a, b, c, s2, (p == 3) ? n : s3, n);
+            MulRows(a, b, c, 0, n / 3, n);
 #pragma omp section
-        if (p > 3) MulRows(a, b, c, s3, n, n);
+            MulRows(a, b, c, n / 3, 2 * n / 3, n);
+#pragma omp section
+            MulRows(a, b, c, 2 * n / 3, n, n);
+        }
+    } else {
+#pragma omp parallel sections
+        {
+#pragma omp section
+            MulRows(a, b, c, 0, n / 4, n);
+#pragma omp section
+            MulRows(a, b, c, n / 4, 2 * n / 4, n);
+#pragma omp section
+            MulRows(a, b, c, 2 * n / 4, 3 * n / 4, n);
+#pragma omp section
+            MulRows(a, b, c, 3 * n / 4, n, n);
+        }
     }
 }
 
