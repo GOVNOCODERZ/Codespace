@@ -35,6 +35,12 @@ type
     DateTimePicker1: TDateTimePicker;
     Label3: TLabel;
     DateTimePicker2: TDateTimePicker;
+    N5: TMenuItem;
+    N6: TMenuItem;
+    N7: TMenuItem;
+    N8: TMenuItem;
+    N9: TMenuItem;
+    N10: TMenuItem;
     procedure N4Click(Sender: TObject);
     procedure N2Click(Sender: TObject);
     procedure N3Click(Sender: TObject);
@@ -46,6 +52,11 @@ type
     procedure CheckBox1Click(Sender: TObject);
     procedure DateTimePicker1Change(Sender: TObject);
     procedure DateTimePicker2Change(Sender: TObject);
+    procedure N6Click(Sender: TObject);
+    procedure N7Click(Sender: TObject);
+    procedure N8Click(Sender: TObject);
+    procedure N9Click(Sender: TObject);
+    procedure N10Click(Sender: TObject);
   private
     { Private declarations }
   public
@@ -59,7 +70,7 @@ implementation
 
 {$R *.dfm}
 
-uses Unit2, Unit3, Unit4, Unit5;
+uses Unit2, Unit3, Unit4, Unit5, Unit6;
 
 procedure DisplayForm5();
 begin
@@ -112,6 +123,11 @@ begin
   DataModule2.Q_v_storage.EnableControls;
 end;
 
+procedure TForm1.N10Click(Sender: TObject);
+begin
+DataModule2.frxReport4.ShowReport();
+end;
+
 procedure TForm1.N2Click(Sender: TObject);
 begin
 Form3.Show;
@@ -125,6 +141,26 @@ end;
 procedure TForm1.N4Click(Sender: TObject);
 begin
 Close;
+end;
+
+procedure TForm1.N6Click(Sender: TObject);
+begin
+Form6.ShowModal;
+end;
+
+procedure TForm1.N7Click(Sender: TObject);
+begin
+DataModule2.frxReport1.ShowReport();
+end;
+
+procedure TForm1.N8Click(Sender: TObject);
+begin
+DataModule2.frxReport2.ShowReport();
+end;
+
+procedure TForm1.N9Click(Sender: TObject);
+begin
+DataModule2.frxReport3.ShowReport();
 end;
 
 procedure TForm1.PM_add_saleClick(Sender: TObject);

@@ -44,12 +44,11 @@ object Form1: TForm1
         Align = alTop
         BevelOuter = bvNone
         TabOrder = 1
-        ExplicitTop = -6
         object Label2: TLabel
           Left = 8
           Top = 8
-          Width = 169
-          Height = 27
+          Width = 158
+          Height = 45
           Caption = #1042#1099#1073#1086#1088' '#1079#1072#1087#1080#1089#1077#1081' '#1089#1086#1076#1077#1088#1078#1072#1097#1080#1093#10#10
         end
         object E_Filter: TEdit
@@ -202,7 +201,7 @@ object Form1: TForm1
           object Label3: TLabel
             Left = 185
             Top = 20
-            Width = 24
+            Width = 14
             Height = 15
             Caption = #1087#1086
           end
@@ -256,6 +255,29 @@ object Form1: TForm1
     object N3: TMenuItem
       Caption = #1059#1087#1088#1072#1074#1083#1077#1085#1080#1077' '#1090#1086#1074#1072#1088#1072#1084#1080
       OnClick = N3Click
+    end
+    object N5: TMenuItem
+      Caption = #1040#1085#1072#1083#1080#1090#1080#1095#1077#1089#1082#1080#1077' '#1076#1072#1085#1085#1099#1077
+      object N6: TMenuItem
+        Caption = #1043#1088#1072#1092#1080#1082#1080
+        OnClick = N6Click
+      end
+      object N7: TMenuItem
+        Caption = #1054#1090#1095#1077#1090' "'#1050#1072#1090#1072#1083#1086#1075' '#1090#1086#1074#1072#1088#1086#1074'"'
+        OnClick = N7Click
+      end
+      object N8: TMenuItem
+        Caption = #1054#1090#1095#1077#1090' "'#1069#1090#1080#1082#1077#1090#1082#1072'"'
+        OnClick = N8Click
+      end
+      object N9: TMenuItem
+        Caption = #1054#1090#1095#1077#1090' '#1087#1086' '#1086#1087#1077#1088#1072#1094#1080#1103#1084
+        OnClick = N9Click
+      end
+      object N10: TMenuItem
+        Caption = #1054#1090#1095#1077#1090' '#1086' '#1089#1082#1083#1072#1076#1089#1082#1080#1093' '#1079#1072#1087#1072#1089#1072#1093
+        OnClick = N10Click
+      end
     end
   end
   object PopupMenu1: TPopupMenu

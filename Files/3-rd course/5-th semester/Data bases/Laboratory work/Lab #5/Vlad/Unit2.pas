@@ -3,7 +3,8 @@ unit Unit2;
 interface
 
 uses
-  System.SysUtils, System.Classes, Data.DB, Data.Win.ADODB, System.Variants, Vcl.Dialogs;
+  System.SysUtils, System.Classes, Data.DB, Data.Win.ADODB, System.Variants, Vcl.Dialogs,
+  frxSmartMemo, frxClass, frCoreClasses, frxDBSet;
 
 type
   TDataModule2 = class(TDataModule)
@@ -72,6 +73,17 @@ type
     Q_v_selector_goodsIDgc: TAutoIncField;
     Q_v_selector_goodssNameCost: TWideStringField;
     Q_v_selector_goodssCount: TIntegerField;
+    Q_avg_cost_by_type: TADOQuery;
+    Q_sales_by_days: TADOQuery;
+    Q_storage_count: TADOQuery;
+    frxDBDataset1: TfrxDBDataset;
+    frxReport1: TfrxReport;
+    frxReport2: TfrxReport;
+    op_master: TfrxDBDataset;
+    op_detail: TfrxDBDataset;
+    frxReport3: TfrxReport;
+    frxDBDataset2: TfrxDBDataset;
+    frxReport4: TfrxReport;
     procedure Q_v_goods_catalogAfterScroll(DataSet: TDataSet);
     procedure T_goods_catalogAfterDelete(DataSet: TDataSet);
     procedure T_goods_catalogAfterPost(DataSet: TDataSet);
