@@ -1,13 +1,14 @@
 // Использование: 6.1 [runs] [rang] [kf]
-//   runs - число запусков на серию (по умолчанию 10, по методичке >= 10)
-//   rang - радиус окрестности отсечения особых точек в шаге 4.3 (по умолчанию 20, >= 20)
-//   kf   - коэффициент порога threshold в шаге 4.1 (по умолчанию 0.70, диапазон [0.6, 0.8])
-//
-// Загружает input_1.bmp .. input_3.bmp (НД 1..3), выполняет замеры по каждому функциональному
-// блоку (Шаги 1, 2, 3, 4.1, 4.2, 4.3, 5) для последовательной реализации, OpenMP и Intel oneTBB
-// (2, 3, 4 потока; для Шага 4 — STL std::vector и потокобезопасный tbb::concurrent_vector),
+// runs - число запусков на серию (по умолчанию 10, по методичке >= 10)
+// rang - радиус окрестности отсечения особых точек в шаге 4.3 (по умолчанию 20, >= 20)
+// kf   - коэффициент порога threshold в шаге 4.1 (по умолчанию 0.70, диапазон [0.6, 0.8])
+// Загружает input_1.bmp .. input_3.bmp (НД 1..3), выполняет замеры 
+// по требуемым шагам для последовательной реализации, OpenMP и Intel oneTBB
 // сохраняет выходные изображения output_X_var.bmp, а также results_6_1.csv (Таблица 6.1)
 // и results_6_2.csv (Таблица 6.2).
+
+// TODO: заменить совмещённый TBB + OMP на выбор лучшего варианта (на сервере есть обновленная методичка)
+// плюсом взять более наглядные BMP изображения. Пример: простые фигуры, чёрный квадрат и т.п.
 
 #include <iostream>
 #include <fstream>
@@ -27,12 +28,12 @@
 
 using namespace std;
 
-static constexpr double PI_VAL      = 3.14159265358979323846;
-static constexpr float  HARRIS_K    = 0.04f;
-static constexpr int    GAUSS_RAD   = 2;     // Ksize = 5, sigma = 1.0
-static constexpr int    VIS_RANG    = 1;     // окрестность 3x3 для визуализации (Шаг 5)
+static constexpr double PI_VAL = 3.14159265358979323846;
+static constexpr float HARRIS_K = 0.04f;
+static constexpr int GAUSS_RAD = 2; // Ksize = 5, sigma = 1.0
+static constexpr int VIS_RANG = 1; // окрестность 3x3 для визуализации (Шаг 5)
 
-// Матрицы коэффициентов для градиентов по горизонтали и вертикали (стр. 5-6 методички)
+// Матрицы коэффициентов для градиентов по горизонтали и вертикали
 static constexpr float MATR_COEF_X[3][3] = {
     { 1.0f, 0.0f, -1.0f },
     { 1.0f, 0.0f, -1.0f },
@@ -151,16 +152,14 @@ static void Step1GaussPass2Col(const float* tmpT, float* smoothI, int W, int H, 
     }
 }
 
-static void Step1Seq(RGBTRIPLE** in, int W, int H, const vector<float>& gKer,
-                     vector<float>& rawI, vector<float>& tmpT, vector<float>& smoothI) {
+static void Step1Seq(RGBTRIPLE** in, int W, int H, const vector<float>& gKer, vector<float>& rawI, vector<float>& tmpT, vector<float>& smoothI) {
     const int R = (int)gKer.size() / 2;
     for (int y = 0; y < H; y++) Step1GrayRow(in, rawI.data(), W, y);
     for (int y = 0; y < H; y++) Step1GaussPass1Row(rawI.data(), tmpT.data(), W, H, R, y, gKer.data());
     for (int x = 0; x < W; x++) Step1GaussPass2Col(tmpT.data(), smoothI.data(), W, H, R, x, gKer.data());
 }
 
-static void Step1Omp(RGBTRIPLE** in, int W, int H, const vector<float>& gKer,
-                     vector<float>& rawI, vector<float>& tmpT, vector<float>& smoothI) {
+static void Step1Omp(RGBTRIPLE** in, int W, int H, const vector<float>& gKer, vector<float>& rawI, vector<float>& tmpT, vector<float>& smoothI) {
     const int R = (int)gKer.size() / 2;
 #pragma omp parallel
     {
@@ -173,8 +172,7 @@ static void Step1Omp(RGBTRIPLE** in, int W, int H, const vector<float>& gKer,
     }
 }
 
-static void Step1Tbb(RGBTRIPLE** in, int W, int H, const vector<float>& gKer,
-                     vector<float>& rawI, vector<float>& tmpT, vector<float>& smoothI) {
+static void Step1Tbb(RGBTRIPLE** in, int W, int H, const vector<float>& gKer, vector<float>& rawI, vector<float>& tmpT, vector<float>& smoothI) {
     const int R = (int)gKer.size() / 2;
     tbb::parallel_for(tbb::blocked_range<int>(0, H), [&](const tbb::blocked_range<int>& r) {
         for (int y = r.begin(); y < r.end(); y++) Step1GrayRow(in, rawI.data(), W, y);
@@ -217,8 +215,7 @@ static void Step2Pass1Row(int y, int W, int H, const float* I, float* tmpX, floa
     }
 }
 
-static void Step2Pass2Row(int y, int W, int H, const float* tmpX, const float* tmpY,
-                          float* diffX, float* diffY, float* diffXY) {
+static void Step2Pass2Row(int y, int W, int H, const float* tmpX, const float* tmpY, float* diffX, float* diffY, float* diffXY) {
     const size_t outRow = (size_t)y * W;
     const bool innerY = (y >= 1 && y < H - 1);
     for (int x = 0; x < W; x++) {
@@ -255,16 +252,12 @@ static void Step2Pass2Row(int y, int W, int H, const float* tmpX, const float* t
     }
 }
 
-static void Step2Seq(int W, int H, const vector<float>& I,
-                     vector<float>& tmpX, vector<float>& tmpY,
-                     vector<float>& diffX, vector<float>& diffY, vector<float>& diffXY) {
+static void Step2Seq(int W, int H, const vector<float>& I, vector<float>& tmpX, vector<float>& tmpY, vector<float>& diffX, vector<float>& diffY, vector<float>& diffXY) {
     for (int y = 0; y < H; y++) Step2Pass1Row(y, W, H, I.data(), tmpX.data(), tmpY.data());
     for (int y = 0; y < H; y++) Step2Pass2Row(y, W, H, tmpX.data(), tmpY.data(), diffX.data(), diffY.data(), diffXY.data());
 }
 
-static void Step2Omp(int W, int H, const vector<float>& I,
-                     vector<float>& tmpX, vector<float>& tmpY,
-                     vector<float>& diffX, vector<float>& diffY, vector<float>& diffXY) {
+static void Step2Omp(int W, int H, const vector<float>& I, vector<float>& tmpX, vector<float>& tmpY, vector<float>& diffX, vector<float>& diffY, vector<float>& diffXY) {
 #pragma omp parallel
     {
 #pragma omp for schedule(static)
@@ -274,9 +267,7 @@ static void Step2Omp(int W, int H, const vector<float>& I,
     }
 }
 
-static void Step2Tbb(int W, int H, const vector<float>& I,
-                     vector<float>& tmpX, vector<float>& tmpY,
-                     vector<float>& diffX, vector<float>& diffY, vector<float>& diffXY) {
+static void Step2Tbb(int W, int H, const vector<float>& I, vector<float>& tmpX, vector<float>& tmpY, vector<float>& diffX, vector<float>& diffY, vector<float>& diffXY) {
     tbb::parallel_for(tbb::blocked_range<int>(0, H), [&](const tbb::blocked_range<int>& r) {
         for (int y = r.begin(); y < r.end(); y++) Step2Pass1Row(y, W, H, I.data(), tmpX.data(), tmpY.data());
     });
@@ -286,8 +277,7 @@ static void Step2Tbb(int W, int H, const vector<float>& I,
 }
 
 // MARK: Шаг 3. Вычисление значения функции отклика угла R (массив H)
-static void Step3Seq(int W, int H, const vector<float>& diffX, const vector<float>& diffY,
-                     const vector<float>& diffXY, vector<float>& Hmap) {
+static void Step3Seq(int W, int H, const vector<float>& diffX, const vector<float>& diffY, const vector<float>& diffXY, vector<float>& Hmap) {
     const size_t total = (size_t)W * H;
     for (size_t i = 0; i < total; i++) {
         float A = diffX[i], B = diffY[i], C = diffXY[i];
@@ -296,8 +286,7 @@ static void Step3Seq(int W, int H, const vector<float>& diffX, const vector<floa
     }
 }
 
-static void Step3Omp(int W, int H, const vector<float>& diffX, const vector<float>& diffY,
-                     const vector<float>& diffXY, vector<float>& Hmap) {
+static void Step3Omp(int W, int H, const vector<float>& diffX, const vector<float>& diffY, const vector<float>& diffXY, vector<float>& Hmap) {
     const int total = W * H;
 #pragma omp parallel for schedule(static)
     for (int i = 0; i < total; i++) {
@@ -307,8 +296,7 @@ static void Step3Omp(int W, int H, const vector<float>& diffX, const vector<floa
     }
 }
 
-static void Step3Tbb(int W, int H, const vector<float>& diffX, const vector<float>& diffY,
-                     const vector<float>& diffXY, vector<float>& Hmap) {
+static void Step3Tbb(int W, int H, const vector<float>& diffX, const vector<float>& diffY, const vector<float>& diffXY, vector<float>& Hmap) {
     const int total = W * H;
     tbb::parallel_for(tbb::blocked_range<int>(0, total), [&](const tbb::blocked_range<int>& r) {
         for (int i = r.begin(); i < r.end(); i++) {
@@ -320,8 +308,7 @@ static void Step3Tbb(int W, int H, const vector<float>& diffX, const vector<floa
 }
 
 // MARK: Шаг 4.1. Поиск min/max в едином цикле, порог threshold и сбор HarrisPoints
-static void Step4_1SeqStl(int W, int H, const vector<float>& Hmap, float kf,
-                          vector<HarrisPoint>& outPts) {
+static void Step4_1SeqStl(int W, int H, const vector<float>& Hmap, float kf, vector<HarrisPoint>& outPts) {
     const size_t total = (size_t)W * H;
     float hMin = numeric_limits<float>::max();
     float hMax = numeric_limits<float>::lowest();
@@ -340,8 +327,7 @@ static void Step4_1SeqStl(int W, int H, const vector<float>& Hmap, float kf,
     }
 }
 
-static void Step4_1OmpStl(int W, int H, const vector<float>& Hmap, float kf,
-                          vector<HarrisPoint>& outPts) {
+static void Step4_1OmpStl(int W, int H, const vector<float>& Hmap, float kf, vector<HarrisPoint>& outPts) {
     const int total = W * H;
     float hMin = numeric_limits<float>::max();
     float hMax = numeric_limits<float>::lowest();
@@ -373,8 +359,7 @@ static void Step4_1OmpStl(int W, int H, const vector<float>& Hmap, float kf,
     for (const auto& lv : localVecs) outPts.insert(outPts.end(), lv.begin(), lv.end());
 }
 
-static void Step4_1OmpTbbVec(int W, int H, const vector<float>& Hmap, float kf,
-                             tbb::concurrent_vector<HarrisPoint>& outPts) {
+static void Step4_1OmpTbbVec(int W, int H, const vector<float>& Hmap, float kf, tbb::concurrent_vector<HarrisPoint>& outPts) {
     const int total = W * H;
     float hMin = numeric_limits<float>::max();
     float hMax = numeric_limits<float>::lowest();
@@ -413,8 +398,7 @@ static MinMaxPair FindMinMaxTbb(const vector<float>& Hmap, int total) {
     );
 }
 
-static void Step4_1TbbStl(int W, int H, const vector<float>& Hmap, float kf,
-                          vector<HarrisPoint>& outPts) {
+static void Step4_1TbbStl(int W, int H, const vector<float>& Hmap, float kf, vector<HarrisPoint>& outPts) {
     MinMaxPair mm = FindMinMaxTbb(Hmap, W * H);
     const float thr = (mm.mx - mm.mn) * kf + mm.mn;
 
@@ -436,8 +420,7 @@ static void Step4_1TbbStl(int W, int H, const vector<float>& Hmap, float kf,
     for (const auto& lv : ets) outPts.insert(outPts.end(), lv.begin(), lv.end());
 }
 
-static void Step4_1TbbTbbVec(int W, int H, const vector<float>& Hmap, float kf,
-                             tbb::concurrent_vector<HarrisPoint>& outPts) {
+static void Step4_1TbbTbbVec(int W, int H, const vector<float>& Hmap, float kf, tbb::concurrent_vector<HarrisPoint>& outPts) {
     MinMaxPair mm = FindMinMaxTbb(Hmap, W * H);
     const float thr = (mm.mx - mm.mn) * kf + mm.mn;
 
@@ -515,8 +498,7 @@ static inline bool IsSuppressed(const Container& pts, size_t i, int rangSq) {
     return false;
 }
 
-static void Step4_3SeqStl(const vector<HarrisPoint>& pts, int rang,
-                          vector<HarrisPoint>& outVs) {
+static void Step4_3SeqStl(const vector<HarrisPoint>& pts, int rang, vector<HarrisPoint>& outVs) {
     const int rangSq = rang * rang;
     outVs.clear();
     for (size_t i = 0; i < pts.size(); i++) {
@@ -524,8 +506,7 @@ static void Step4_3SeqStl(const vector<HarrisPoint>& pts, int rang,
     }
 }
 
-static void Step4_3OmpStl(const vector<HarrisPoint>& pts, int rang,
-                          vector<HarrisPoint>& outVs) {
+static void Step4_3OmpStl(const vector<HarrisPoint>& pts, int rang, vector<HarrisPoint>& outVs) {
     const int rangSq = rang * rang;
     const int n = (int)pts.size();
     int maxTh = omp_get_max_threads();
@@ -542,8 +523,7 @@ static void Step4_3OmpStl(const vector<HarrisPoint>& pts, int rang,
     for (const auto& lv : localVecs) outVs.insert(outVs.end(), lv.begin(), lv.end());
 }
 
-static void Step4_3OmpTbbVec(const tbb::concurrent_vector<HarrisPoint>& pts, int rang,
-                             tbb::concurrent_vector<HarrisPoint>& outVs) {
+static void Step4_3OmpTbbVec(const tbb::concurrent_vector<HarrisPoint>& pts, int rang, tbb::concurrent_vector<HarrisPoint>& outVs) {
     const int rangSq = rang * rang;
     const int n = (int)pts.size();
     outVs.clear();
@@ -553,8 +533,7 @@ static void Step4_3OmpTbbVec(const tbb::concurrent_vector<HarrisPoint>& pts, int
     }
 }
 
-static void Step4_3TbbStl(const vector<HarrisPoint>& pts, int rang,
-                          vector<HarrisPoint>& outVs) {
+static void Step4_3TbbStl(const vector<HarrisPoint>& pts, int rang, vector<HarrisPoint>& outVs) {
     const int rangSq = rang * rang;
     const size_t n = pts.size();
     tbb::enumerable_thread_specific<vector<HarrisPoint>> ets;
@@ -568,8 +547,7 @@ static void Step4_3TbbStl(const vector<HarrisPoint>& pts, int rang,
     for (const auto& lv : ets) outVs.insert(outVs.end(), lv.begin(), lv.end());
 }
 
-static void Step4_3TbbTbbVec(const tbb::concurrent_vector<HarrisPoint>& pts, int rang,
-                             tbb::concurrent_vector<HarrisPoint>& outVs) {
+static void Step4_3TbbTbbVec(const tbb::concurrent_vector<HarrisPoint>& pts, int rang, tbb::concurrent_vector<HarrisPoint>& outVs) {
     const int rangSq = rang * rang;
     const size_t n = pts.size();
     outVs.clear();
@@ -597,16 +575,14 @@ static inline void DrawMarker(RGBTRIPLE** out, int W, int H, int cx, int cy, int
 }
 
 template <typename Container>
-static void Step5Seq(RGBTRIPLE** in, RGBTRIPLE** out, int W, int H,
-                     const Container& pts, int visRang) {
+static void Step5Seq(RGBTRIPLE** in, RGBTRIPLE** out, int W, int H, const Container& pts, int visRang) {
     memcpy(out[0], in[0], (size_t)W * H * sizeof(RGBTRIPLE));
     for (size_t i = 0; i < pts.size(); i++)
         DrawMarker(out, W, H, pts[i].x, pts[i].y, visRang);
 }
 
 template <typename Container>
-static void Step5Omp(RGBTRIPLE** in, RGBTRIPLE** out, int W, int H,
-                     const Container& pts, int visRang) {
+static void Step5Omp(RGBTRIPLE** in, RGBTRIPLE** out, int W, int H, const Container& pts, int visRang) {
     const int numPts = (int)pts.size();
     const size_t rowBytes = (size_t)W * sizeof(RGBTRIPLE);
 #pragma omp parallel
@@ -621,8 +597,7 @@ static void Step5Omp(RGBTRIPLE** in, RGBTRIPLE** out, int W, int H,
 }
 
 template <typename Container>
-static void Step5Tbb(RGBTRIPLE** in, RGBTRIPLE** out, int W, int H,
-                     const Container& pts, int visRang) {
+static void Step5Tbb(RGBTRIPLE** in, RGBTRIPLE** out, int W, int H, const Container& pts, int visRang) {
     const size_t rowBytes = (size_t)W * sizeof(RGBTRIPLE);
     tbb::parallel_for(tbb::blocked_range<int>(0, H), [&](const tbb::blocked_range<int>& r) {
         for (int y = r.begin(); y < r.end(); y++)
@@ -700,8 +675,7 @@ struct StepTimes {
     double tbb[5] = {};
 };
 
-static void RunDataset(int ds, const string& inPath, int runs, int rang, float kf,
-                       const vector<float>& gKer, ofstream& csv61, ofstream& csv62) {
+static void RunDataset(int ds, const string& inPath, int runs, int rang, float kf, const vector<float>& gKer, ofstream& csv61, ofstream& csv62) {
     if (!ifstream(inPath, ios::binary)) {
         cout << "\n[SKIP] Dataset " << ds << ": " << inPath << " not found" << endl;
         return;
@@ -722,7 +696,7 @@ static void RunDataset(int ds, const string& inPath, int runs, int rang, float k
     const string resStr = to_string(W) + "x" + to_string(H);
     cout << "\n========================================================================" << endl;
     cout << "Dataset " << ds << ": " << inPath << " (" << resStr << ", " << N << " px)" << endl;
-    cout << "========================================================================" << endl;
+    cout << "==========================================================================" << endl;
 
     RGBTRIPLE** out = AllocImage(W, H);
     vector<float> rawI(N), tmpT(N), smoothI(N);
@@ -734,9 +708,7 @@ static void RunDataset(int ds, const string& inPath, int runs, int rang, float k
 
     StepTimes tS1, tS2, tS3, tS41_stl, tS41_tbb, tS42_stl, tS42_tbb, tS43_stl, tS43_tbb, tS5;
 
-    auto logStep = [&](const string& stepId, const string& stepName,
-                       const string& bkName, const string& cont, int th,
-                       double avgMs, double baseSeqMs, bool ok) {
+    auto logStep = [&](const string& stepId, const string& stepName, const string& bkName, const string& cont, int th, double avgMs, double baseSeqMs, bool ok) {
         double sp = (avgMs > 0.0) ? (baseSeqMs / avgMs) : 0.0;
         double ep = sp / th;
         cout << "  avg: " << fixed << setprecision(4) << avgMs
@@ -752,7 +724,7 @@ static void RunDataset(int ds, const string& inPath, int runs, int rang, float k
         csv61.flush();
     };
 
-    // --- Шаг 1: Яркость + сглаживание Гаусса ---
+    // Шаг 1: Яркость + сглаживание Гаусса
     cout << "\n--- Step 1: Grayscale + Gaussian 2x1D ---" << endl;
     {
         cout << "Step1 Seq\t\t" << flush;
@@ -772,7 +744,7 @@ static void RunDataset(int ds, const string& inPath, int runs, int rang, float k
         Step1Seq(in, W, H, gKer, rawI, tmpT, smoothI);
     }
 
-    // --- Шаг 2: Градиенты 1-го и 2-го порядка ---
+    // Шаг 2: Градиенты 1-го и 2-го порядка
     cout << "\n--- Step 2: Gradients (DiffX, DiffY, DiffXY) ---" << endl;
     {
         cout << "Step2 Seq\t\t" << flush;
@@ -792,7 +764,7 @@ static void RunDataset(int ds, const string& inPath, int runs, int rang, float k
         Step2Seq(W, H, smoothI, tmpX, tmpY, diffX, diffY, diffXY);
     }
 
-    // --- Шаг 3: Функция отклика угла R ---
+    // Шаг 3: Функция отклика угла R
     cout << "\n--- Step 3: Harris Response R ---" << endl;
     {
         cout << "Step3 Seq\t\t" << flush;
@@ -812,7 +784,7 @@ static void RunDataset(int ds, const string& inPath, int runs, int rang, float k
         Step3Seq(W, H, diffX, diffY, diffXY, Hmap);
     }
 
-    // --- Шаг 4.1: Порог threshold и сбор HarrisPoints ---
+    // Шаг 4.1: Порог threshold и сбор HarrisPoints
     cout << "\n--- Step 4.1: Threshold & Collect HarrisPoints ---" << endl;
     vector<HarrisPoint> refThrSorted;
     {
@@ -853,7 +825,7 @@ static void RunDataset(int ds, const string& inPath, int runs, int rang, float k
         cout << "  points above threshold: " << ptsThrStl.size() << endl;
     }
 
-    // --- Шаг 4.2: Сортировка HarrisPoints по убыванию R ---
+    // Шаг 4.2: Сортировка HarrisPoints по убыванию R
     cout << "\n--- Step 4.2: Sort HarrisPoints ---" << endl;
     {
         cout << "Step4.2 Seq (STL)\t\t" << flush;
@@ -891,7 +863,7 @@ static void RunDataset(int ds, const string& inPath, int runs, int rang, float k
         ptsSortedTbb.assign(ptsSortedStl.begin(), ptsSortedStl.end());
     }
 
-    // --- Шаг 4.3: Отсечение точек в радиусе rang ---
+    // Шаг 4.3: Отсечение точек в радиусе rang
     cout << "\n--- Step 4.3: NMS Suppression (rang=" << rang << ") ---" << endl;
     vector<HarrisPoint> refFinalSorted;
     {
@@ -932,7 +904,7 @@ static void RunDataset(int ds, const string& inPath, int runs, int rang, float k
         cout << "  final keypoints after NMS: " << ptsFinalStl.size() << endl;
     }
 
-    // --- Шаг 5: Визуализация особых точек ---
+    // Шаг 5: Визуализация особых точек
     cout << "\n--- Step 5: Visualization (rang=" << VIS_RANG << ") ---" << endl;
     vector<RGBTRIPLE> refVis;
     {
@@ -983,7 +955,7 @@ static void RunDataset(int ds, const string& inPath, int runs, int rang, float k
         });
     }
 
-    // --- Таблица 6.2: Суммарное время формирования карты особых точек ---
+    // Таблица 6.2: Суммарное время формирования карты особых точек
     cout << "\n--- Table 6.2 Summary (Dataset " << ds << ", " << resStr << ") ---" << endl;
     const double seqTotal = tS1.seq + tS2.seq + tS3.seq + tS41_stl.seq + tS42_stl.seq + tS43_stl.seq + tS5.seq;
 
@@ -1005,36 +977,30 @@ static void RunDataset(int ds, const string& inPath, int runs, int rang, float k
     logTotal("Seq", "Sequential", 1, seqTotal);
 
     for (int th = 2; th <= 4; th++) {
-        double tot = tS1.omp[th] + tS2.omp[th] + tS3.omp[th] +
-                     tS41_stl.omp[th] + tS42_stl.omp[th] + tS43_stl.omp[th] + tS5.omp[th];
+        double tot = tS1.omp[th] + tS2.omp[th] + tS3.omp[th] + tS41_stl.omp[th] + tS42_stl.omp[th] + tS43_stl.omp[th] + tS5.omp[th];
         logTotal("OpenMP_STL", "OpenMP (Step 4: STL vector)", th, tot);
     }
     for (int th = 2; th <= 4; th++) {
-        double tot = tS1.omp[th] + tS2.omp[th] + tS3.omp[th] +
-                     tS41_tbb.omp[th] + tS42_tbb.omp[th] + tS43_tbb.omp[th] + tS5.omp[th];
+        double tot = tS1.omp[th] + tS2.omp[th] + tS3.omp[th] + tS41_tbb.omp[th] + tS42_tbb.omp[th] + tS43_tbb.omp[th] + tS5.omp[th];
         logTotal("OpenMP_TBBVec", "OpenMP (Step 4: oneTBB conc_vec)", th, tot);
     }
     for (int th = 2; th <= 4; th++) {
-        double tot = tS1.tbb[th] + tS2.tbb[th] + tS3.tbb[th] +
-                     tS41_stl.tbb[th] + tS42_stl.tbb[th] + tS43_stl.tbb[th] + tS5.tbb[th];
+        double tot = tS1.tbb[th] + tS2.tbb[th] + tS3.tbb[th] + tS41_stl.tbb[th] + tS42_stl.tbb[th] + tS43_stl.tbb[th] + tS5.tbb[th];
         logTotal("oneTBB_STL", "Intel oneTBB (Step 4: STL vector)", th, tot);
     }
     for (int th = 2; th <= 4; th++) {
-        double tot = tS1.tbb[th] + tS2.tbb[th] + tS3.tbb[th] +
-                     tS41_tbb.tbb[th] + tS42_tbb.tbb[th] + tS43_tbb.tbb[th] + tS5.tbb[th];
+        double tot = tS1.tbb[th] + tS2.tbb[th] + tS3.tbb[th] + tS41_tbb.tbb[th] + tS42_tbb.tbb[th] + tS43_tbb.tbb[th] + tS5.tbb[th];
         logTotal("oneTBB_TBBVec", "Intel oneTBB (Step 4: oneTBB conc_vec)", th, tot);
     }
     // Гибрид Intel oneTBB + OpenMP:
     // Шаги 1, 2, 3, 5 — регулярные проходы по изображению (OpenMP),
     // Шаги 4.1, 4.2, 4.3 — отбор, parallel_sort и NMS (Intel oneTBB).
     for (int th = 2; th <= 4; th++) {
-        double tot = tS1.omp[th] + tS2.omp[th] + tS3.omp[th] +
-                     tS41_stl.tbb[th] + tS42_stl.tbb[th] + tS43_stl.tbb[th] + tS5.omp[th];
+        double tot = tS1.omp[th] + tS2.omp[th] + tS3.omp[th] + tS41_stl.tbb[th] + tS42_stl.tbb[th] + tS43_stl.tbb[th] + tS5.omp[th];
         logTotal("Hybrid_STL", "OpenMP+oneTBB (Step 4: STL vector)", th, tot);
     }
     for (int th = 2; th <= 4; th++) {
-        double tot = tS1.omp[th] + tS2.omp[th] + tS3.omp[th] +
-                     tS41_tbb.tbb[th] + tS42_tbb.tbb[th] + tS43_tbb.tbb[th] + tS5.omp[th];
+        double tot = tS1.omp[th] + tS2.omp[th] + tS3.omp[th] + tS41_tbb.tbb[th] + tS42_tbb.tbb[th] + tS43_tbb.tbb[th] + tS5.omp[th];
         logTotal("Hybrid_TBBVec", "OpenMP+oneTBB (Step 4: oneTBB conc_vec)", th, tot);
     }
 
@@ -1051,10 +1017,8 @@ int main(int argc, char** argv) {
     if (kf <= 0.0f || kf >= 1.0f) kf = 0.70f;
 
     cout << "Lab 6: Harris Corner Detector (OpenMP + Intel oneTBB)" << endl;
-    cout << "Runs: " << runs << ", rang: " << rang << ", kf: " << fixed << setprecision(2) << kf
-         << ", k: " << HARRIS_K << ", Gauss Ksize: " << (2 * GAUSS_RAD + 1) << endl;
-    cout << "OpenMP max threads: " << omp_get_max_threads()
-         << ", oneTBB default threads: " << tbb::info::default_concurrency() << endl;
+    cout << "Runs: " << runs << ", rang: " << rang << ", kf: " << fixed << setprecision(2) << kf << ", k: " << HARRIS_K << ", Gauss Ksize: " << (2 * GAUSS_RAD + 1) << endl;
+    cout << "OpenMP max threads: " << omp_get_max_threads() << ", oneTBB default threads: " << tbb::info::default_concurrency() << endl;
 
     ofstream csv61("results_6_1.csv");
     ofstream csv62("results_6_2.csv");
