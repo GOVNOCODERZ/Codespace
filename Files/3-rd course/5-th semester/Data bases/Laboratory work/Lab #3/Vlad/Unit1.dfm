@@ -2,8 +2,8 @@ object Form1: TForm1
   Left = 0
   Top = 0
   Caption = 'Form1'
-  ClientHeight = 441
-  ClientWidth = 624
+  ClientHeight = 431
+  ClientWidth = 795
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -15,18 +15,20 @@ object Form1: TForm1
   object PageControl1: TPageControl
     Left = 0
     Top = 0
-    Width = 624
-    Height = 441
-    ActivePage = TabSheet2
+    Width = 795
+    Height = 431
+    ActivePage = TabSheet1
     Align = alClient
     TabOrder = 0
+    ExplicitWidth = 624
+    ExplicitHeight = 441
     object TabSheet1: TTabSheet
       Caption = #1057#1086#1089#1090#1086#1103#1085#1080#1077' '#1089#1082#1083#1072#1076#1072
       object DBGrid1: TDBGrid
         Left = 0
         Top = 0
-        Width = 616
-        Height = 411
+        Width = 787
+        Height = 401
         Align = alClient
         DataSource = DataModule2.DS_Q_v_storage
         TabOrder = 0
@@ -42,20 +44,21 @@ object Form1: TForm1
       ImageIndex = 1
       object Label1: TLabel
         Left = 0
-        Top = 396
-        Width = 616
+        Top = 386
+        Width = 787
         Height = 15
         Align = alBottom
         Alignment = taCenter
         Caption = #1057#1086#1089#1090#1072#1074' '#1086#1087#1077#1088#1072#1094#1080#1080
+        ExplicitTop = 396
         ExplicitWidth = 95
       end
       object DBGrid2: TDBGrid
         AlignWithMargins = True
         Left = 3
         Top = 44
-        Width = 610
-        Height = 167
+        Width = 781
+        Height = 157
         Align = alClient
         DataSource = DataModule2.DS_Q_v_goods_operations
         Options = [dgTitles, dgIndicator, dgColumnResize, dgColLines, dgRowLines, dgTabs, dgRowSelect, dgConfirmDelete, dgCancelOnExit, dgTitleClick, dgTitleHotTrack]
@@ -83,21 +86,21 @@ object Form1: TForm1
           item
             Expanded = False
             FieldName = 'scName'
-            Title.Caption = #1057#1090#1086#1080#1084#1086#1089#1090#1100
+            Title.Caption = #1053#1072#1079#1074#1072#1085#1080#1077' '#1087#1086#1089#1090#1072#1074#1097#1080#1082#1072
             Visible = True
           end
           item
             Expanded = False
             FieldName = 'oFullCost'
-            Title.Caption = #1053#1072#1079#1074#1072#1085#1080#1077' '#1087#1086#1089#1090#1072#1074#1097#1080#1082#1072
+            Title.Caption = #1057#1090#1086#1080#1084#1086#1089#1090#1100
             Visible = True
           end>
       end
       object DBGrid3: TDBGrid
         AlignWithMargins = True
         Left = 3
-        Top = 217
-        Width = 610
+        Top = 207
+        Width = 781
         Height = 176
         Align = alBottom
         DataSource = DataModule2.DS_Q_v_operation_goods_list
@@ -121,6 +124,7 @@ object Form1: TForm1
             Expanded = False
             FieldName = 'gcName'
             Title.Caption = #1053#1072#1079#1074#1072#1085#1080#1077
+            Width = 300
             Visible = True
           end
           item
@@ -133,6 +137,7 @@ object Form1: TForm1
             Expanded = False
             FieldName = 'tgName'
             Title.Caption = #1058#1080#1087' '#1090#1086#1074#1072#1088#1072
+            Width = 200
             Visible = True
           end
           item
@@ -145,11 +150,12 @@ object Form1: TForm1
       object Panel1: TPanel
         Left = 0
         Top = 0
-        Width = 616
+        Width = 787
         Height = 41
         Align = alTop
         BevelOuter = bvNone
         TabOrder = 2
+        ExplicitWidth = 616
         object RadioGroup1: TRadioGroup
           Left = 0
           Top = 0
