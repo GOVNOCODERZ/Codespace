@@ -1,0 +1,58 @@
+Dataset,Image,Resolution,ImplId,Implementation,Threads,Total_ms,Speedup,Efficiency,PtsAfterThr,PtsFinal
+1,"input_1.bmp","1280x720",Seq,"Sequential",1,129.6228,1.0000,1.0000,4902,214
+1,"input_1.bmp","1280x720",OpenMP_STL,"OpenMP (Step 4: STL vector)",2,68.2347,1.8997,0.9498,4902,214
+1,"input_1.bmp","1280x720",OpenMP_STL,"OpenMP (Step 4: STL vector)",3,48.5319,2.6709,0.8903,4902,214
+1,"input_1.bmp","1280x720",OpenMP_STL,"OpenMP (Step 4: STL vector)",4,39.1962,3.3070,0.8268,4902,214
+1,"input_1.bmp","1280x720",OpenMP_TBBVec,"OpenMP (Step 4: oneTBB conc_vec)",2,116.2526,1.1150,0.5575,4902,214
+1,"input_1.bmp","1280x720",OpenMP_TBBVec,"OpenMP (Step 4: oneTBB conc_vec)",3,81.1929,1.5965,0.5322,4902,214
+1,"input_1.bmp","1280x720",OpenMP_TBBVec,"OpenMP (Step 4: oneTBB conc_vec)",4,64.9857,1.9946,0.4987,4902,214
+1,"input_1.bmp","1280x720",oneTBB_STL,"Intel oneTBB (Step 4: STL vector)",2,68.1215,1.9028,0.9514,4902,214
+1,"input_1.bmp","1280x720",oneTBB_STL,"Intel oneTBB (Step 4: STL vector)",3,48.2571,2.6861,0.8954,4902,214
+1,"input_1.bmp","1280x720",oneTBB_STL,"Intel oneTBB (Step 4: STL vector)",4,38.7532,3.3448,0.8362,4902,214
+1,"input_1.bmp","1280x720",oneTBB_TBBVec,"Intel oneTBB (Step 4: oneTBB conc_vec)",2,115.8637,1.1188,0.5594,4902,214
+1,"input_1.bmp","1280x720",oneTBB_TBBVec,"Intel oneTBB (Step 4: oneTBB conc_vec)",3,80.2676,1.6149,0.5383,4902,214
+1,"input_1.bmp","1280x720",oneTBB_TBBVec,"Intel oneTBB (Step 4: oneTBB conc_vec)",4,63.1653,2.0521,0.5130,4902,214
+1,"input_1.bmp","1280x720",Hybrid_STL,"OpenMP+oneTBB (Step 4: STL vector)",2,68.5107,1.8920,0.9460,4902,214
+1,"input_1.bmp","1280x720",Hybrid_STL,"OpenMP+oneTBB (Step 4: STL vector)",3,49.0822,2.6409,0.8803,4902,214
+1,"input_1.bmp","1280x720",Hybrid_STL,"OpenMP+oneTBB (Step 4: STL vector)",4,39.9646,3.2434,0.8109,4902,214
+1,"input_1.bmp","1280x720",Hybrid_TBBVec,"OpenMP+oneTBB (Step 4: oneTBB conc_vec)",2,116.2529,1.1150,0.5575,4902,214
+1,"input_1.bmp","1280x720",Hybrid_TBBVec,"OpenMP+oneTBB (Step 4: oneTBB conc_vec)",3,81.0928,1.5984,0.5328,4902,214
+1,"input_1.bmp","1280x720",Hybrid_TBBVec,"OpenMP+oneTBB (Step 4: oneTBB conc_vec)",4,64.3767,2.0135,0.5034,4902,214
+2,"input_2.bmp","1920x1080",Seq,"Sequential",1,280.9822,1.0000,1.0000,4464,316
+2,"input_2.bmp","1920x1080",OpenMP_STL,"OpenMP (Step 4: STL vector)",2,148.9631,1.8863,0.9431,4464,316
+2,"input_2.bmp","1920x1080",OpenMP_STL,"OpenMP (Step 4: STL vector)",3,103.4625,2.7158,0.9053,4464,316
+2,"input_2.bmp","1920x1080",OpenMP_STL,"OpenMP (Step 4: STL vector)",4,91.0841,3.0849,0.7712,4464,316
+2,"input_2.bmp","1920x1080",OpenMP_TBBVec,"OpenMP (Step 4: oneTBB conc_vec)",2,203.2723,1.3823,0.6911,4464,316
+2,"input_2.bmp","1920x1080",OpenMP_TBBVec,"OpenMP (Step 4: oneTBB conc_vec)",3,141.0182,1.9925,0.6642,4464,316
+2,"input_2.bmp","1920x1080",OpenMP_TBBVec,"OpenMP (Step 4: oneTBB conc_vec)",4,120.8844,2.3244,0.5811,4464,316
+2,"input_2.bmp","1920x1080",oneTBB_STL,"Intel oneTBB (Step 4: STL vector)",2,146.8447,1.9135,0.9567,4464,316
+2,"input_2.bmp","1920x1080",oneTBB_STL,"Intel oneTBB (Step 4: STL vector)",3,99.9964,2.8099,0.9366,4464,316
+2,"input_2.bmp","1920x1080",oneTBB_STL,"Intel oneTBB (Step 4: STL vector)",4,78.4744,3.5806,0.8951,4464,316
+2,"input_2.bmp","1920x1080",oneTBB_TBBVec,"Intel oneTBB (Step 4: oneTBB conc_vec)",2,200.4205,1.4020,0.7010,4464,316
+2,"input_2.bmp","1920x1080",oneTBB_TBBVec,"Intel oneTBB (Step 4: oneTBB conc_vec)",3,136.0423,2.0654,0.6885,4464,316
+2,"input_2.bmp","1920x1080",oneTBB_TBBVec,"Intel oneTBB (Step 4: oneTBB conc_vec)",4,104.7457,2.6825,0.6706,4464,316
+2,"input_2.bmp","1920x1080",Hybrid_STL,"OpenMP+oneTBB (Step 4: STL vector)",2,149.7598,1.8762,0.9381,4464,316
+2,"input_2.bmp","1920x1080",Hybrid_STL,"OpenMP+oneTBB (Step 4: STL vector)",3,103.8077,2.7068,0.9023,4464,316
+2,"input_2.bmp","1920x1080",Hybrid_STL,"OpenMP+oneTBB (Step 4: STL vector)",4,92.2120,3.0471,0.7618,4464,316
+2,"input_2.bmp","1920x1080",Hybrid_TBBVec,"OpenMP+oneTBB (Step 4: oneTBB conc_vec)",2,203.3357,1.3819,0.6909,4464,316
+2,"input_2.bmp","1920x1080",Hybrid_TBBVec,"OpenMP+oneTBB (Step 4: oneTBB conc_vec)",3,139.8535,2.0091,0.6697,4464,316
+2,"input_2.bmp","1920x1080",Hybrid_TBBVec,"OpenMP+oneTBB (Step 4: oneTBB conc_vec)",4,118.4833,2.3715,0.5929,4464,316
+3,"input_3.bmp","2560x1440",Seq,"Sequential",1,492.3529,1.0000,1.0000,4935,435
+3,"input_3.bmp","2560x1440",OpenMP_STL,"OpenMP (Step 4: STL vector)",2,256.8234,1.9171,0.9585,4935,435
+3,"input_3.bmp","2560x1440",OpenMP_STL,"OpenMP (Step 4: STL vector)",3,175.6579,2.8029,0.9343,4935,435
+3,"input_3.bmp","2560x1440",OpenMP_STL,"OpenMP (Step 4: STL vector)",4,137.2635,3.5869,0.8967,4935,435
+3,"input_3.bmp","2560x1440",OpenMP_TBBVec,"OpenMP (Step 4: oneTBB conc_vec)",2,334.5020,1.4719,0.7359,4935,435
+3,"input_3.bmp","2560x1440",OpenMP_TBBVec,"OpenMP (Step 4: oneTBB conc_vec)",3,230.3343,2.1376,0.7125,4935,435
+3,"input_3.bmp","2560x1440",OpenMP_TBBVec,"OpenMP (Step 4: oneTBB conc_vec)",4,177.9025,2.7675,0.6919,4935,435
+3,"input_3.bmp","2560x1440",oneTBB_STL,"Intel oneTBB (Step 4: STL vector)",2,258.7542,1.9028,0.9514,4935,435
+3,"input_3.bmp","2560x1440",oneTBB_STL,"Intel oneTBB (Step 4: STL vector)",3,175.1952,2.8103,0.9368,4935,435
+3,"input_3.bmp","2560x1440",oneTBB_STL,"Intel oneTBB (Step 4: STL vector)",4,135.6687,3.6291,0.9073,4935,435
+3,"input_3.bmp","2560x1440",oneTBB_TBBVec,"Intel oneTBB (Step 4: oneTBB conc_vec)",2,335.2424,1.4686,0.7343,4935,435
+3,"input_3.bmp","2560x1440",oneTBB_TBBVec,"Intel oneTBB (Step 4: oneTBB conc_vec)",3,226.9362,2.1696,0.7232,4935,435
+3,"input_3.bmp","2560x1440",oneTBB_TBBVec,"Intel oneTBB (Step 4: oneTBB conc_vec)",4,174.7061,2.8182,0.7045,4935,435
+3,"input_3.bmp","2560x1440",Hybrid_STL,"OpenMP+oneTBB (Step 4: STL vector)",2,257.4469,1.9124,0.9562,4935,435
+3,"input_3.bmp","2560x1440",Hybrid_STL,"OpenMP+oneTBB (Step 4: STL vector)",3,176.8077,2.7847,0.9282,4935,435
+3,"input_3.bmp","2560x1440",Hybrid_STL,"OpenMP+oneTBB (Step 4: STL vector)",4,137.2119,3.5883,0.8971,4935,435
+3,"input_3.bmp","2560x1440",Hybrid_TBBVec,"OpenMP+oneTBB (Step 4: oneTBB conc_vec)",2,333.9351,1.4744,0.7372,4935,435
+3,"input_3.bmp","2560x1440",Hybrid_TBBVec,"OpenMP+oneTBB (Step 4: oneTBB conc_vec)",3,228.5487,2.1543,0.7181,4935,435
+3,"input_3.bmp","2560x1440",Hybrid_TBBVec,"OpenMP+oneTBB (Step 4: oneTBB conc_vec)",4,176.2493,2.7935,0.6984,4935,435
