@@ -3,7 +3,7 @@ object Form5: TForm5
   Top = 0
   Caption = 'Form5'
   ClientHeight = 441
-  ClientWidth = 624
+  ClientWidth = 911
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -16,10 +16,11 @@ object Form5: TForm5
   object P_EditOperationInfo: TPanel
     Left = 0
     Top = 0
-    Width = 624
-    Height = 49
+    Width = 911
+    Height = 59
     Align = alTop
     TabOrder = 0
+    ExplicitWidth = 624
     object GB_DateTime: TGroupBox
       Left = 0
       Top = -32
@@ -29,7 +30,7 @@ object Form5: TForm5
       TabOrder = 0
       object TimePicker1: TTimePicker
         Left = 3
-        Top = 49
+        Top = 59
         Width = 129
         Height = 25
         Font.Charset = DEFAULT_CHARSET
@@ -44,7 +45,7 @@ object Form5: TForm5
       end
       object DatePicker1: TDatePicker
         Left = 138
-        Top = 49
+        Top = 59
         Width = 125
         Height = 25
         Date = 46352.000000000000000000
@@ -66,8 +67,8 @@ object Form5: TForm5
       Caption = #1056#1077#1076#1072#1082#1090#1080#1088#1086#1074#1072#1085#1080#1077' '#1087#1086#1089#1090#1072#1074#1097#1080#1082#1072
       TabOrder = 1
       object DBL_supplier: TDBLookupComboBox
-        Left = 6
-        Top = 42
+        Left = 3
+        Top = 51
         Width = 211
         Height = 23
         DataField = 'IDsc'
@@ -80,7 +81,7 @@ object Form5: TForm5
     end
     object B_ModifyOperationInfo: TButton
       Left = 503
-      Top = 2
+      Top = 13
       Width = 107
       Height = 40
       Caption = #1048#1079#1084#1077#1085#1080#1090#1100' '#1076#1072#1085#1085#1099#1077
@@ -91,11 +92,11 @@ object Form5: TForm5
   object P_BaseControl: TPanel
     Left = 0
     Top = 311
-    Width = 624
+    Width = 911
     Height = 73
     Align = alBottom
     TabOrder = 1
-    ExplicitTop = 368
+    ExplicitWidth = 624
     object Label1: TLabel
       Left = 433
       Top = 7
@@ -157,7 +158,7 @@ object Form5: TForm5
     TabOrder = 2
   end
   object StaticText2: TStaticText
-    Left = 275
+    Left = 272
     Top = 2
     Width = 163
     Height = 19
@@ -167,12 +168,12 @@ object Form5: TForm5
   object P_ModifyData: TPanel
     Left = 0
     Top = 384
-    Width = 624
+    Width = 911
     Height = 57
     Align = alBottom
     TabOrder = 4
     Visible = False
-    ExplicitTop = 382
+    ExplicitWidth = 624
     object Label2: TLabel
       Left = 404
       Top = 6
@@ -229,9 +230,9 @@ object Form5: TForm5
   end
   object DBGrid1: TDBGrid
     Left = 0
-    Top = 49
-    Width = 624
-    Height = 262
+    Top = 59
+    Width = 911
+    Height = 252
     Align = alClient
     DataSource = DataModule2.DS_Q_v_operation_goods_list
     Options = [dgTitles, dgIndicator, dgColumnResize, dgColLines, dgRowLines, dgTabs, dgRowSelect, dgConfirmDelete, dgCancelOnExit, dgTitleClick, dgTitleHotTrack]
@@ -253,6 +254,7 @@ object Form5: TForm5
         Expanded = False
         FieldName = 'gcName'
         Title.Caption = #1053#1072#1079#1074#1072#1085#1080#1077
+        Width = 300
         Visible = True
       end
       item
