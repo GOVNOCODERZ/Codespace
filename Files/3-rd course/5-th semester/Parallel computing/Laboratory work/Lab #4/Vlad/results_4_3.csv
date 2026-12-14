@@ -1,0 +1,61 @@
+Dataset,Image,Resolution,Algorithm,Threads,Ksize,Time_ms,Speedup,Check
+1,"input_1.bmp","1280x720","Texture (seq)",1,5,108.422,1,OK
+1,"input_1.bmp","1280x720","Texture (seq)",1,7,173.803,1,OK
+1,"input_1.bmp","1280x720","Texture (seq)",1,9,245.678,1,OK
+1,"input_1.bmp","1280x720","Texture OpenMP",2,5,60.2899,1.79835,OK
+1,"input_1.bmp","1280x720","Texture OpenMP",2,7,94.7075,1.83516,OK
+1,"input_1.bmp","1280x720","Texture OpenMP",2,9,141.514,1.73607,OK
+1,"input_1.bmp","1280x720","Texture OpenMP",3,5,43.3639,2.50029,OK
+1,"input_1.bmp","1280x720","Texture OpenMP",3,7,61.354,2.8328,OK
+1,"input_1.bmp","1280x720","Texture OpenMP",3,9,75.8718,3.23806,OK
+1,"input_1.bmp","1280x720","Texture OpenMP",4,5,30.614,3.54158,OK
+1,"input_1.bmp","1280x720","Texture OpenMP",4,7,45.6236,3.80951,OK
+1,"input_1.bmp","1280x720","Texture OpenMP",4,9,62.4164,3.93611,OK
+1,"input_1.bmp","1280x720","Texture oneTBB",2,5,55.7636,1.94432,OK
+1,"input_1.bmp","1280x720","Texture oneTBB",2,7,86.3939,2.01175,OK
+1,"input_1.bmp","1280x720","Texture oneTBB",2,9,112.954,2.17502,OK
+1,"input_1.bmp","1280x720","Texture oneTBB",3,5,38.0463,2.84974,OK
+1,"input_1.bmp","1280x720","Texture oneTBB",3,7,67.2928,2.5828,OK
+1,"input_1.bmp","1280x720","Texture oneTBB",3,9,86.4073,2.84325,OK
+1,"input_1.bmp","1280x720","Texture oneTBB",4,5,28.748,3.77147,OK
+1,"input_1.bmp","1280x720","Texture oneTBB",4,7,44.7902,3.88039,OK
+1,"input_1.bmp","1280x720","Texture oneTBB",4,9,59.1951,4.1503,OK
+1,"input_1.bmp","1280x720","Texture oneTBB (fused)",2,5,55.037,1.96999,OK
+1,"input_1.bmp","1280x720","Texture oneTBB (fused)",2,7,83.8507,2.07277,OK
+1,"input_1.bmp","1280x720","Texture oneTBB (fused)",2,9,112.028,2.19301,OK
+1,"input_1.bmp","1280x720","Texture oneTBB (fused)",3,5,35.6042,3.04521,OK
+1,"input_1.bmp","1280x720","Texture oneTBB (fused)",3,7,54.3702,3.19667,OK
+1,"input_1.bmp","1280x720","Texture oneTBB (fused)",3,9,72.8318,3.37322,OK
+1,"input_1.bmp","1280x720","Texture oneTBB (fused)",4,5,28.2246,3.8414,OK
+1,"input_1.bmp","1280x720","Texture oneTBB (fused)",4,7,46.5354,3.73486,OK
+1,"input_1.bmp","1280x720","Texture oneTBB (fused)",4,9,63.2531,3.88404,OK
+2,"input_2.bmp","1920x1080","Texture (seq)",1,5,231.846,1,OK
+2,"input_2.bmp","1920x1080","Texture (seq)",1,7,381.007,1,OK
+2,"input_2.bmp","1920x1080","Texture (seq)",1,9,528.971,1,OK
+2,"input_2.bmp","1920x1080","Texture OpenMP",2,5,144.204,1.60776,OK
+2,"input_2.bmp","1920x1080","Texture OpenMP",2,7,219.083,1.7391,OK
+2,"input_2.bmp","1920x1080","Texture OpenMP",2,9,276.278,1.91463,OK
+2,"input_2.bmp","1920x1080","Texture OpenMP",3,5,98.7157,2.34862,OK
+2,"input_2.bmp","1920x1080","Texture OpenMP",3,7,152.355,2.50079,OK
+2,"input_2.bmp","1920x1080","Texture OpenMP",3,9,198.398,2.66621,OK
+2,"input_2.bmp","1920x1080","Texture OpenMP",4,5,69.312,3.34496,OK
+2,"input_2.bmp","1920x1080","Texture OpenMP",4,7,137.094,2.77916,OK
+2,"input_2.bmp","1920x1080","Texture OpenMP",4,9,170.974,3.09386,OK
+2,"input_2.bmp","1920x1080","Texture oneTBB",2,5,139.564,1.66122,OK
+2,"input_2.bmp","1920x1080","Texture oneTBB",2,7,210.335,1.81143,OK
+2,"input_2.bmp","1920x1080","Texture oneTBB",2,9,254.975,2.0746,OK
+2,"input_2.bmp","1920x1080","Texture oneTBB",3,5,81.6159,2.84069,OK
+2,"input_2.bmp","1920x1080","Texture oneTBB",3,7,131.89,2.88883,OK
+2,"input_2.bmp","1920x1080","Texture oneTBB",3,9,164.84,3.209,OK
+2,"input_2.bmp","1920x1080","Texture oneTBB",4,5,73.8462,3.13958,OK
+2,"input_2.bmp","1920x1080","Texture oneTBB",4,7,118.701,3.20982,OK
+2,"input_2.bmp","1920x1080","Texture oneTBB",4,9,147.805,3.57883,OK
+2,"input_2.bmp","1920x1080","Texture oneTBB (fused)",2,5,118.998,1.94831,OK
+2,"input_2.bmp","1920x1080","Texture oneTBB (fused)",2,7,206.311,1.84676,OK
+2,"input_2.bmp","1920x1080","Texture oneTBB (fused)",2,9,268.113,1.97294,OK
+2,"input_2.bmp","1920x1080","Texture oneTBB (fused)",3,5,81.0693,2.85985,OK
+2,"input_2.bmp","1920x1080","Texture oneTBB (fused)",3,7,137.367,2.77363,OK
+2,"input_2.bmp","1920x1080","Texture oneTBB (fused)",3,9,183.321,2.88549,OK
+2,"input_2.bmp","1920x1080","Texture oneTBB (fused)",4,5,63.497,3.65129,OK
+2,"input_2.bmp","1920x1080","Texture oneTBB (fused)",4,7,121.167,3.14447,OK
+2,"input_2.bmp","1920x1080","Texture oneTBB (fused)",4,9,160.13,3.30337,OK

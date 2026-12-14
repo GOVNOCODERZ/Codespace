@@ -1,0 +1,157 @@
+Dataset,Size,Function,Threads,Time_ms,Speedup,Check
+1,3000,"Add (seq)",1,6.79686,1,OK
+1,3000,"Add OpenMP FOR",2,6.96437,0.975947,OK
+1,3000,"Add OpenMP FOR",3,6.69406,1.01536,OK
+1,3000,"Add OpenMP FOR",4,6.49736,1.0461,OK
+1,3000,"Add OpenMP Sections",2,6.20116,1.09606,OK
+1,3000,"Add OpenMP Sections",3,6.16324,1.10281,OK
+1,3000,"Add OpenMP Sections",4,6.58728,1.03182,OK
+1,3000,"Add oneTBB task_group",2,6.15406,1.10445,OK
+1,3000,"Add oneTBB task_group",3,5.86849,1.1582,OK
+1,3000,"Add oneTBB task_group",4,6.81752,0.99697,OK
+1,3000,"Add oneTBB parallel_for lam",2,6.98456,0.973127,OK
+1,3000,"Add oneTBB parallel_for lam",3,6.14371,1.10631,OK
+1,3000,"Add oneTBB parallel_for lam",4,6.68254,1.01711,OK
+1,3000,"Add oneTBB parallel_for cls",2,7.53157,0.90245,OK
+1,3000,"Add oneTBB parallel_for cls",3,7.93224,0.856865,OK
+1,3000,"Add oneTBB parallel_for cls",4,7.3777,0.921272,OK
+1,3000,"Mul (seq)",1,9.87097,1,OK
+1,3000,"Mul OpenMP FOR",2,8.36477,1.18006,OK
+1,3000,"Mul OpenMP FOR",3,7.70767,1.28067,OK
+1,3000,"Mul OpenMP FOR",4,8.13168,1.21389,OK
+1,3000,"Mul OpenMP Sections",2,7.05147,1.39985,OK
+1,3000,"Mul OpenMP Sections",3,5.44856,1.81167,OK
+1,3000,"Mul OpenMP Sections",4,5.15773,1.91382,OK
+1,3000,"Mul oneTBB task_group",2,6.57816,1.50057,OK
+1,3000,"Mul oneTBB task_group",3,6.58311,1.49944,OK
+1,3000,"Mul oneTBB task_group",4,5.957,1.65704,OK
+1,3000,"Mul oneTBB parallel_for lam",2,6.35373,1.55357,OK
+1,3000,"Mul oneTBB parallel_for lam",3,6.75287,1.46174,OK
+1,3000,"Mul oneTBB parallel_for lam",4,5.97579,1.65183,OK
+1,3000,"Mul oneTBB parallel_for cls",2,6.50074,1.51844,OK
+1,3000,"Mul oneTBB parallel_for cls",3,5.81554,1.69735,OK
+1,3000,"Mul oneTBB parallel_for cls",4,5.77688,1.7087,OK
+1,3000,"Sum (seq)",1,12.0845,1,OK
+1,3000,"Sum OpenMP FOR reduction",2,6.74181,1.79248,OK
+1,3000,"Sum OpenMP FOR reduction",3,5.63795,2.14343,OK
+1,3000,"Sum OpenMP FOR reduction",4,5.87503,2.05693,OK
+1,3000,"Sum oneTBB reduce (struct)",2,6.07736,1.98845,OK
+1,3000,"Sum oneTBB reduce (struct)",3,4.42494,2.73101,OK
+1,3000,"Sum oneTBB reduce (struct)",4,3.80216,3.17834,OK
+1,3000,"Sum oneTBB reduce (lambda)",2,6.00688,2.01178,OK
+1,3000,"Sum oneTBB reduce (lambda)",3,4.49516,2.68834,OK
+1,3000,"Sum oneTBB reduce (lambda)",4,3.99034,3.02845,OK
+1,3000,"Val_range (seq)",1,20.6777,1,OK
+1,3000,"Val_range OpenMP FOR reduction",2,10.7947,1.91554,OK
+1,3000,"Val_range OpenMP FOR reduction",3,7.71218,2.68117,OK
+1,3000,"Val_range OpenMP FOR reduction",4,7.1783,2.88058,OK
+1,3000,"Val_range oneTBB reduce (class)",2,10.2629,2.0148,OK
+1,3000,"Val_range oneTBB reduce (class)",3,7.25845,2.84877,OK
+1,3000,"Val_range oneTBB reduce (class)",4,5.90391,3.50237,OK
+1,3000,"Val_range oneTBB reduce (lambda)",2,10.3219,2.00328,OK
+1,3000,"Val_range oneTBB reduce (lambda)",3,7.4074,2.79149,OK
+1,3000,"Val_range oneTBB reduce (lambda)",4,6.23598,3.31586,OK
+2,5000,"Add (seq)",1,17.5965,1,OK
+2,5000,"Add OpenMP FOR",2,16.6498,1.05686,OK
+2,5000,"Add OpenMP FOR",3,21.2759,0.827065,OK
+2,5000,"Add OpenMP FOR",4,20.763,0.847494,OK
+2,5000,"Add OpenMP Sections",2,20.0998,0.875456,OK
+2,5000,"Add OpenMP Sections",3,19.3881,0.907595,OK
+2,5000,"Add OpenMP Sections",4,16.1931,1.08667,OK
+2,5000,"Add oneTBB task_group",2,16.6709,1.05552,OK
+2,5000,"Add oneTBB task_group",3,15.8376,1.11106,OK
+2,5000,"Add oneTBB task_group",4,16.1203,1.09158,OK
+2,5000,"Add oneTBB parallel_for lam",2,17.5148,1.00467,OK
+2,5000,"Add oneTBB parallel_for lam",3,16.9171,1.04016,OK
+2,5000,"Add oneTBB parallel_for lam",4,17.1454,1.02631,OK
+2,5000,"Add oneTBB parallel_for cls",2,17.1657,1.0251,OK
+2,5000,"Add oneTBB parallel_for cls",3,14.0945,1.24847,OK
+2,5000,"Add oneTBB parallel_for cls",4,14.0849,1.24932,OK
+2,5000,"Mul (seq)",1,17.9795,1,OK
+2,5000,"Mul OpenMP FOR",2,14.8993,1.20674,OK
+2,5000,"Mul OpenMP FOR",3,13.6245,1.31965,OK
+2,5000,"Mul OpenMP FOR",4,14.7982,1.21498,OK
+2,5000,"Mul OpenMP Sections",2,18.9369,0.949444,OK
+2,5000,"Mul OpenMP Sections",3,14.6256,1.22932,OK
+2,5000,"Mul OpenMP Sections",4,14.0868,1.27634,OK
+2,5000,"Mul oneTBB task_group",2,13.9536,1.28853,OK
+2,5000,"Mul oneTBB task_group",3,13.477,1.33409,OK
+2,5000,"Mul oneTBB task_group",4,15.487,1.16095,OK
+2,5000,"Mul oneTBB parallel_for lam",2,17.3047,1.039,OK
+2,5000,"Mul oneTBB parallel_for lam",3,16.6233,1.08159,OK
+2,5000,"Mul oneTBB parallel_for lam",4,15.6939,1.14564,OK
+2,5000,"Mul oneTBB parallel_for cls",2,16.1757,1.11151,OK
+2,5000,"Mul oneTBB parallel_for cls",3,16.6852,1.07757,OK
+2,5000,"Mul oneTBB parallel_for cls",4,15.7818,1.13926,OK
+2,5000,"Sum (seq)",1,31.4396,1,OK
+2,5000,"Sum OpenMP FOR reduction",2,20.3897,1.54194,OK
+2,5000,"Sum OpenMP FOR reduction",3,13.8688,2.26694,OK
+2,5000,"Sum OpenMP FOR reduction",4,12.3978,2.53591,OK
+2,5000,"Sum oneTBB reduce (struct)",2,18.205,1.72698,OK
+2,5000,"Sum oneTBB reduce (struct)",3,13.1891,2.38377,OK
+2,5000,"Sum oneTBB reduce (struct)",4,8.24515,3.81311,OK
+2,5000,"Sum oneTBB reduce (lambda)",2,18,1.74664,OK
+2,5000,"Sum oneTBB reduce (lambda)",3,11.0474,2.8459,OK
+2,5000,"Sum oneTBB reduce (lambda)",4,9.93887,3.1633,OK
+2,5000,"Val_range (seq)",1,55.0446,1,OK
+2,5000,"Val_range OpenMP FOR reduction",2,28.2743,1.9468,OK
+2,5000,"Val_range OpenMP FOR reduction",3,20.6208,2.66937,OK
+2,5000,"Val_range OpenMP FOR reduction",4,16.593,3.31734,OK
+2,5000,"Val_range oneTBB reduce (class)",2,28.2006,1.95189,OK
+2,5000,"Val_range oneTBB reduce (class)",3,19.3769,2.84074,OK
+2,5000,"Val_range oneTBB reduce (class)",4,15.4567,3.56121,OK
+2,5000,"Val_range oneTBB reduce (lambda)",2,28.2165,1.95079,OK
+2,5000,"Val_range oneTBB reduce (lambda)",3,19.7118,2.79247,OK
+2,5000,"Val_range oneTBB reduce (lambda)",4,15.5485,3.54018,OK
+3,7000,"Add (seq)",1,32.2017,1,OK
+3,7000,"Add OpenMP FOR",2,29.3961,1.09544,OK
+3,7000,"Add OpenMP FOR",3,29.1353,1.10525,OK
+3,7000,"Add OpenMP FOR",4,28.8614,1.11574,OK
+3,7000,"Add OpenMP Sections",2,29.8713,1.07802,OK
+3,7000,"Add OpenMP Sections",3,29.2216,1.10199,OK
+3,7000,"Add OpenMP Sections",4,29.2559,1.10069,OK
+3,7000,"Add oneTBB task_group",2,29.9389,1.07558,OK
+3,7000,"Add oneTBB task_group",3,30.5684,1.05343,OK
+3,7000,"Add oneTBB task_group",4,29.0265,1.10939,OK
+3,7000,"Add oneTBB parallel_for lam",2,29.3416,1.09748,OK
+3,7000,"Add oneTBB parallel_for lam",3,29.344,1.09739,OK
+3,7000,"Add oneTBB parallel_for lam",4,28.7584,1.11973,OK
+3,7000,"Add oneTBB parallel_for cls",2,29.5015,1.09153,OK
+3,7000,"Add oneTBB parallel_for cls",3,29.257,1.10065,OK
+3,7000,"Add oneTBB parallel_for cls",4,28.4436,1.13212,OK
+3,7000,"Mul (seq)",1,32.4898,1,OK
+3,7000,"Mul OpenMP FOR",2,29.6343,1.09636,OK
+3,7000,"Mul OpenMP FOR",3,28.7248,1.13107,OK
+3,7000,"Mul OpenMP FOR",4,29.3243,1.10795,OK
+3,7000,"Mul OpenMP Sections",2,29.8037,1.09013,OK
+3,7000,"Mul OpenMP Sections",3,29.2017,1.1126,OK
+3,7000,"Mul OpenMP Sections",4,29.2922,1.10916,OK
+3,7000,"Mul oneTBB task_group",2,29.4853,1.1019,OK
+3,7000,"Mul oneTBB task_group",3,28.7326,1.13077,OK
+3,7000,"Mul oneTBB task_group",4,29.1277,1.11543,OK
+3,7000,"Mul oneTBB parallel_for lam",2,29.5662,1.09888,OK
+3,7000,"Mul oneTBB parallel_for lam",3,29.203,1.11255,OK
+3,7000,"Mul oneTBB parallel_for lam",4,29.3689,1.10626,OK
+3,7000,"Mul oneTBB parallel_for cls",2,30.7339,1.05713,OK
+3,7000,"Mul oneTBB parallel_for cls",3,28.6985,1.13211,OK
+3,7000,"Mul oneTBB parallel_for cls",4,28.8726,1.12528,OK
+3,7000,"Sum (seq)",1,61.1965,1,OK
+3,7000,"Sum OpenMP FOR reduction",2,32.987,1.85517,OK
+3,7000,"Sum OpenMP FOR reduction",3,24.4818,2.49967,OK
+3,7000,"Sum OpenMP FOR reduction",4,20.5972,2.9711,OK
+3,7000,"Sum oneTBB reduce (struct)",2,32.3966,1.88898,OK
+3,7000,"Sum oneTBB reduce (struct)",3,22.9884,2.66205,OK
+3,7000,"Sum oneTBB reduce (struct)",4,18.5839,3.29299,OK
+3,7000,"Sum oneTBB reduce (lambda)",2,32.6517,1.87422,OK
+3,7000,"Sum oneTBB reduce (lambda)",3,23.441,2.61066,OK
+3,7000,"Sum oneTBB reduce (lambda)",4,18.7793,3.25872,OK
+3,7000,"Val_range (seq)",1,106.59,1,OK
+3,7000,"Val_range OpenMP FOR reduction",2,54.8336,1.94388,OK
+3,7000,"Val_range OpenMP FOR reduction",3,39.2594,2.71502,OK
+3,7000,"Val_range OpenMP FOR reduction",4,30.7356,3.46796,OK
+3,7000,"Val_range oneTBB reduce (class)",2,54.9335,1.94034,OK
+3,7000,"Val_range oneTBB reduce (class)",3,37.7087,2.82667,OK
+3,7000,"Val_range oneTBB reduce (class)",4,29.1894,3.65166,OK
+3,7000,"Val_range oneTBB reduce (lambda)",2,54.4966,1.9559,OK
+3,7000,"Val_range oneTBB reduce (lambda)",3,37.1975,2.86551,OK
+3,7000,"Val_range oneTBB reduce (lambda)",4,29.2683,3.64181,OK
