@@ -12,6 +12,7 @@ object DataModule2: TDataModule2
     Top = 128
   end
   object T_goods_catalog: TADOTable
+    Active = True
     Connection = ADOConnection1
     CursorType = ctStatic
     BeforePost = T_goods_catalogBeforePost
@@ -54,6 +55,7 @@ object DataModule2: TDataModule2
     Top = 192
   end
   object T_suppliers_catalog: TADOTable
+    Active = True
     Connection = ADOConnection1
     CursorType = ctStatic
     TableName = 'suppliers_catalog'

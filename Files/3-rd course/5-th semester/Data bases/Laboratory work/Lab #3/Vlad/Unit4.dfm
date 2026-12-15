@@ -16,7 +16,7 @@ object Form4: TForm4
     Top = 0
     Width = 985
     Height = 552
-    ActivePage = TabSheet1
+    ActivePage = TabSheet2
     Align = alClient
     TabOrder = 0
     object TabSheet1: TTabSheet
@@ -41,7 +41,7 @@ object Form4: TForm4
         DataField = 'gcDescription'
         DataSource = DataModule2.DS_T_goods_catalog
         WordWrap = True
-        ExplicitWidth = 54
+        ExplicitWidth = 45
       end
       object DBGrid1: TDBGrid
         Left = 0
@@ -122,6 +122,7 @@ object Form4: TForm4
         Height = 104
         Align = alBottom
         TabOrder = 2
+        Visible = False
         object Label2: TLabel
           Left = 24
           Top = 14

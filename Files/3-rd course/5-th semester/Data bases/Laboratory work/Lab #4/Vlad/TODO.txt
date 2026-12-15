@@ -1,0 +1,4 @@
+остановка на проверке – OnSetText;
+6
+– OnValidate;
+– OnChange.?
