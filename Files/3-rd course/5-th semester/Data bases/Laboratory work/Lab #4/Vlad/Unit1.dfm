@@ -48,8 +48,8 @@ object Form1: TForm1
         object Label2: TLabel
           Left = 8
           Top = 8
-          Width = 169
-          Height = 27
+          Width = 158
+          Height = 45
           Caption = #1042#1099#1073#1086#1088' '#1079#1072#1087#1080#1089#1077#1081' '#1089#1086#1076#1077#1088#1078#1072#1097#1080#1093#10#10
         end
         object E_Filter: TEdit
@@ -202,7 +202,7 @@ object Form1: TForm1
           object Label3: TLabel
             Left = 185
             Top = 20
-            Width = 24
+            Width = 14
             Height = 15
             Caption = #1087#1086
           end
