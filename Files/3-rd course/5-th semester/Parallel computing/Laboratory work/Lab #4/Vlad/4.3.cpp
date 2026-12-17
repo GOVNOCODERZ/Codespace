@@ -249,7 +249,7 @@ static void TextureOmp(RGBTRIPLE** in, WorkBufs& wb, int rad, double k1, double 
 #pragma omp parallel for schedule(static)
     for (int y = 0; y < wb.H; y++) GrayscaleRow(in, wb.bimg, wb.W, y);
 
-#pragma omp parallel for schedule(static)
+#pragma omp parallel for schedule(dynamic, 8)
     for (int y = 0; y < wb.H; y++) FeaturesRow(wb, rad, y, lut);
 
     double minM2 = DBL_MAX, maxM2 = -DBL_MAX;

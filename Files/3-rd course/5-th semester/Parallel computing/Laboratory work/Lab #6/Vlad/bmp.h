@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <cstddef>
+#include <climits>
 #include <fstream>
 
 #pragma pack(push, 1)
@@ -57,23 +58,68 @@ inline unsigned int bmp24b_file_size_calc(unsigned int width, unsigned int heigh
 }
 
 inline void BMPRead(RGBTRIPLE**& rgb, BITMAPFILEHEADER& header, BITMAPINFOHEADER& bmiHeader, const char* fin) {
+    rgb = nullptr;
+    header = {};
+    bmiHeader = {};
     std::ifstream InFile(fin, std::ios::binary);
+    if (!InFile.is_open()) return;
+
+    InFile.seekg(0, std::ios::end);
+    const std::streamoff fileSize = InFile.tellg();
+    if (fileSize < (std::streamoff)(sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER))) {
+        InFile.close();
+        return;
+    }
+    InFile.seekg(0, std::ios::beg);
+
     InFile.read((char*)(&header), sizeof(BITMAPFILEHEADER));
     InFile.read((char*)(&bmiHeader), sizeof(BITMAPINFOHEADER));
-    rgb = AllocImage(bmiHeader.biWidth, bmiHeader.biHeight);
-    InFile.seekg(header.bfOffBits, std::ios::beg);
-    int padding = get_row_data_padding(bmiHeader.biWidth);
+    if (!InFile || header.bfType != (('M' << 8) + 'B') ||
+        bmiHeader.biSize < sizeof(BITMAPINFOHEADER) ||
+        header.bfOffBits < sizeof(BITMAPFILEHEADER) + sizeof(BITMAPINFOHEADER) ||
+        bmiHeader.biWidth <= 0 || bmiHeader.biHeight == 0 || bmiHeader.biHeight == INT32_MIN ||
+        bmiHeader.biPlanes != 1 || bmiHeader.biBitCount != 24 || bmiHeader.biCompression != 0) {
+        InFile.close();
+        return;
+    }
+
+    const bool topDown = (bmiHeader.biHeight < 0);
+    const int W = bmiHeader.biWidth;
+    const int H = topDown ? -bmiHeader.biHeight : bmiHeader.biHeight;
+    const uint64_t pixels = (uint64_t)W * (uint64_t)H;
+    const int padding = get_row_data_padding((unsigned int)W);
+    const uint64_t rowStride = (uint64_t)W * sizeof(RGBTRIPLE) + (uint64_t)padding;
+    const uint64_t dataBytes = (uint64_t)H * rowStride;
+    if (pixels == 0 || pixels > (uint64_t)INT32_MAX ||
+        (uint64_t)header.bfOffBits > (uint64_t)fileSize ||
+        dataBytes > (uint64_t)fileSize - (uint64_t)header.bfOffBits) {
+        InFile.close();
+        return;
+    }
+
+    bmiHeader.biHeight = H;
+    rgb = AllocImage(W, H);
+    InFile.seekg((std::streamoff)header.bfOffBits, std::ios::beg);
     char tmp[3] = { 0, 0, 0 };
-    for (int i = 0; i < bmiHeader.biHeight; i++) {
-        InFile.read((char*)(&rgb[bmiHeader.biHeight - 1 - i][0]), (std::streamsize)bmiHeader.biWidth * sizeof(RGBTRIPLE));
+    for (int i = 0; i < H; i++) {
+        int rowIdx = topDown ? i : (H - 1 - i);
+        InFile.read((char*)(&rgb[rowIdx][0]), (std::streamsize)W * (std::streamsize)sizeof(RGBTRIPLE));
         if (padding > 0)
             InFile.read(tmp, padding);
+        if (!InFile) {
+            FreeImage(rgb);
+            rgb = nullptr;
+            InFile.close();
+            return;
+        }
     }
     InFile.close();
 }
 
-inline void BMPWrite(RGBTRIPLE**& rgb, int imWidth, int imHeight, const char* fout) {
+inline bool BMPWrite(RGBTRIPLE**& rgb, int imWidth, int imHeight, const char* fout) {
+    if (!rgb || imWidth <= 0 || imHeight <= 0) return false;
     std::ofstream OutFile(fout, std::ios::binary);
+    if (!OutFile.is_open()) return false;
     BITMAPFILEHEADER header = {};
     header.bfType = ('M' << 8) + 'B';
     header.bfSize = bmp24b_file_size_calc(imWidth, imHeight);
@@ -97,5 +143,7 @@ inline void BMPWrite(RGBTRIPLE**& rgb, int imWidth, int imHeight, const char* fo
         if (padding > 0)
             OutFile.write(tmp, padding);
     }
+    bool ok = OutFile.good();
     OutFile.close();
+    return ok;
 }
