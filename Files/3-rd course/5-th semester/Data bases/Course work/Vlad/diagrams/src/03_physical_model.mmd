@@ -1,0 +1,127 @@
+erDiagram
+    %% Физическая модель БД supply_department (MySQL 5.7, InnoDB, utf8mb4_unicode_ci)
+
+    roles {
+        INT id_role PK "AUTO_INCREMENT"
+        VARCHAR_30 role_code UK "NOT NULL"
+        VARCHAR_60 role_name "NOT NULL"
+        VARCHAR_255 description "NULL"
+    }
+
+    users {
+        INT id_user PK "AUTO_INCREMENT"
+        VARCHAR_50 login UK "NOT NULL"
+        VARCHAR_128 password_hash "NOT NULL"
+        VARCHAR_120 full_name "NOT NULL"
+        INT id_role FK "idx_users_role"
+        TINYINT_1 is_active "DEFAULT 1"
+        DATETIME created_at "DEFAULT CURRENT_TIMESTAMP"
+    }
+
+    departments {
+        INT id_department PK "AUTO_INCREMENT"
+        VARCHAR_100 dept_name UK "NOT NULL"
+        VARCHAR_120 head_name "NOT NULL"
+        VARCHAR_30 phone "NULL"
+        DECIMAL_12_2 monthly_budget "DEFAULT 0.00"
+    }
+
+    material_categories {
+        INT id_category PK "AUTO_INCREMENT"
+        VARCHAR_80 category_name UK "NOT NULL"
+        VARCHAR_255 description "NULL"
+    }
+
+    materials {
+        INT id_material PK "AUTO_INCREMENT"
+        VARCHAR_30 sku UK "NOT NULL"
+        VARCHAR_150 material_name "idx_materials_name"
+        INT id_category FK "idx_materials_cat_name"
+        VARCHAR_20 unit "NOT NULL"
+        DECIMAL_12_3 min_stock "DEFAULT 0.000"
+        DECIMAL_12_3 current_stock "DEFAULT 0.000"
+        DECIMAL_12_2 unit_price "DEFAULT 0.00"
+        VARCHAR_255 description "NULL"
+    }
+
+    suppliers {
+        INT id_supplier PK "AUTO_INCREMENT"
+        VARCHAR_150 supplier_name UK "NOT NULL"
+        VARCHAR_12 inn UK "NOT NULL"
+        VARCHAR_200 address "NULL"
+        VARCHAR_30 phone "NULL"
+        VARCHAR_100 email "NULL"
+        VARCHAR_120 contact_person "NULL"
+        DECIMAL_3_2 rating "DEFAULT 5.00"
+    }
+
+    supply_requests {
+        INT id_request PK "AUTO_INCREMENT"
+        VARCHAR_30 request_number UK "NOT NULL"
+        INT id_department FK "idx_sr_dept"
+        INT id_user FK "idx_sr_user"
+        DATE request_date "idx_sr_date_status"
+        DATE needed_date "NOT NULL"
+        ENUM status "DEFAULT Новая"
+        VARCHAR_255 comment "NULL"
+    }
+
+    request_items {
+        INT id_request_item PK "AUTO_INCREMENT"
+        INT id_request FK,UK "ON DELETE CASCADE"
+        INT id_material FK,UK "ON DELETE RESTRICT"
+        DECIMAL_12_3 qty_requested "NOT NULL"
+        DECIMAL_12_3 qty_issued "DEFAULT 0.000"
+    }
+
+    purchase_orders {
+        INT id_order PK "AUTO_INCREMENT"
+        VARCHAR_30 order_number UK "NOT NULL"
+        INT id_supplier FK "idx_po_supplier"
+        INT id_user FK "idx_po_user"
+        DATE order_date "idx_po_date_status"
+        DATE expected_date "NOT NULL"
+        ENUM status "DEFAULT Черновик"
+        DECIMAL_14_2 total_amount "DEFAULT 0.00"
+        VARCHAR_255 comment "NULL"
+    }
+
+    order_items {
+        INT id_order_item PK "AUTO_INCREMENT"
+        INT id_order FK,UK "ON DELETE CASCADE"
+        INT id_material FK,UK "ON DELETE RESTRICT"
+        DECIMAL_12_3 qty_ordered "NOT NULL"
+        DECIMAL_12_3 qty_received "DEFAULT 0.000"
+        DECIMAL_12_2 unit_price "NOT NULL"
+    }
+
+    stock_movements {
+        INT id_movement PK "AUTO_INCREMENT"
+        VARCHAR_40 doc_number "NOT NULL"
+        ENUM movement_type "idx_sm_date_type"
+        DATETIME movement_date "DEFAULT CURRENT_TIMESTAMP"
+        INT id_material FK "idx_sm_material"
+        DECIMAL_12_3 quantity "NOT NULL"
+        DECIMAL_12_2 unit_price "NOT NULL"
+        INT id_order FK "NULL, SET NULL"
+        INT id_department FK "NULL, SET NULL"
+        INT id_request FK "NULL, SET NULL"
+        INT id_user FK "idx_sm_user"
+        VARCHAR_255 notes "NULL"
+    }
+
+    roles ||--o{ users : "fk_users_role"
+    material_categories ||--o{ materials : "fk_materials_category"
+    departments ||--o{ supply_requests : "fk_sr_department"
+    users ||--o{ supply_requests : "fk_sr_user"
+    supply_requests ||--|{ request_items : "fk_ri_request"
+    materials ||--o{ request_items : "fk_ri_material"
+    suppliers ||--o{ purchase_orders : "fk_po_supplier"
+    users ||--o{ purchase_orders : "fk_po_user"
+    purchase_orders ||--|{ order_items : "fk_oi_order"
+    materials ||--o{ order_items : "fk_oi_material"
+    materials ||--o{ stock_movements : "fk_sm_material"
+    users ||--o{ stock_movements : "fk_sm_user"
+    purchase_orders |o--o{ stock_movements : "fk_sm_order"
+    departments |o--o{ stock_movements : "fk_sm_department"
+    supply_requests |o--o{ stock_movements : "fk_sm_request"

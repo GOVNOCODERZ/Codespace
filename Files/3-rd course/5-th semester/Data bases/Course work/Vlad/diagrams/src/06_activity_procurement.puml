@@ -1,0 +1,46 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "Liberation Sans"
+skinparam defaultFontSize 12
+skinparam ActivityBackgroundColor #F8FAFC
+skinparam ActivityBorderColor #334155
+skinparam ArrowColor #334155
+
+|Подразделение|
+start
+:Формирование внутренней\nзаявки на ТМЦ;
+
+|Менеджер по снабжению|
+:Регистрация и проверка\nзаявки (статус «Новая»);
+if (Заявка обоснована и\nукладывается в бюджет?) then (Нет)
+    :Отклонение заявки\n(статус «Отклонена»);
+    stop
+else (Да)
+    :Согласование заявки\n(статус «Согласована»);
+endif
+
+:Проверка текущего остатка\nна складе (v_materials_stock);
+
+if (Остатка достаточно\nдля выдачи?) then (Нет — дефицит)
+    :Перевод заявки в статус\n«В закупке»;
+    :Выбор поставщика и создание\nзаказа (в т.ч. «По дефициту»);
+    :Отправка заказа поставщику\n(статус «Отправлен»);
+
+    |Кладовщик|
+    :Приёмка поступившей партии\n(вызов sp_receive_order_item);
+
+    |СУБД MySQL 5.7|
+    :Транзакция приёмки:\n1. Обновление order_items.qty_received\n2. Вставка «Приход» в stock_movements\n3. Триггер tr_stock_movements_ai (+остаток)\n4. Статус заказа «Частично поставлен» / «Поставлен»;
+else (Да — в наличии)
+endif
+
+|Кладовщик|
+:Оформление выдачи ТМЦ по заявке\n(вызов sp_issue_material_for_request);
+
+|СУБД MySQL 5.7|
+:Транзакция выдачи:\n1. Триггер tr_stock_movements_bi (проверка остатка)\n2. Вставка «Расход» в stock_movements\n3. Триггер tr_stock_movements_ai (-остаток)\n4. Обновление request_items.qty_issued\n5. Если всё выдано — статус «Выполнена»;
+
+|Подразделение|
+:Получение ТМЦ со склада\nпо расходной накладной;
+stop
+@enduml
