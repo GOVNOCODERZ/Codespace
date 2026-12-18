@@ -15,5 +15,7 @@ public sealed class User
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; }
 
+    public string StatusText => IsActive ? "Активен" : "Заблокирован";
+
     public override string ToString() => $"{FullName} ({RoleName})";
 }

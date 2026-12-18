@@ -20,7 +20,7 @@ INSERT INTO roles (id_role, role_code, role_name, description) VALUES
 
 -- 2. Пользователи
 INSERT INTO users (id_user, login, password_hash, full_name, id_role, is_active, created_at) VALUES
-    (1, 'admin', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'Гордов Владислав Тарасович', 1, 1, '2026-04-20 09:00:00'),
+    (1, 'admin', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'Гордов В. Т.', 1, 1, '2026-04-20 09:00:00'),
     (2, 'manager', '866485796cfa8d7c0cf7111640205b83076433547577511d81f8030ae99ecea5', 'Соколова Елена Викторовна', 2, 1, '2026-04-20 09:15:00'),
     (3, 'storekeeper', '8b3d9bca7c134a9190277204379941460eb33c39868309401f02fa8e0391d4a7', 'Кузнецов Андрей Петрович', 3, 1, '2026-04-20 09:30:00'),
     (4, 'manager2', '1d15529cd9697835efd0a23f8326d7918fa1e513195e78f181f48ac0146903ed', 'Морозов Дмитрий Сергеевич', 2, 1, '2026-05-05 10:00:00'),

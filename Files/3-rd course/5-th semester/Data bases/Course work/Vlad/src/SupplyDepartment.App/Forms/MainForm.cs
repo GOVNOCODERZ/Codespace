@@ -235,6 +235,9 @@ public sealed class MainForm : Form
         AppSection.SupplyRequests => new RequestsControl(_factory, _currentUser),
         AppSection.PurchaseOrders => new OrdersControl(_factory, _currentUser),
         AppSection.StockMovements => new MovementsControl(_factory, _currentUser),
+        AppSection.Reports => new ReportsControl(_factory, _currentUser),
+        AppSection.Charts => new ChartsControl(_factory, _currentUser),
+        AppSection.Users => new UsersControl(_factory, _currentUser),
         _ => CreateSectionPlaceholder(section)
     };
 

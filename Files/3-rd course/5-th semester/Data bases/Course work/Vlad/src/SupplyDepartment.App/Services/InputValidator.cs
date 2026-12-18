@@ -23,6 +23,9 @@ public static partial class InputValidator
     [GeneratedRegex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$")]
     private static partial Regex EmailRegex();
 
+    [GeneratedRegex(@"^[a-zA-Z0-9_.-]{3,50}$")]
+    private static partial Regex LoginRegex();
+
     public static string? NullIfWhiteSpace(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
@@ -199,6 +202,39 @@ public static partial class InputValidator
             return ValidationResult.Fail("Цена по операции не может быть отрицательной.");
         if (movement.Notes?.Trim().Length > 255)
             return ValidationResult.Fail("Примечание не должно превышать 255 символов.");
+
+        return ValidationResult.Ok();
+    }
+
+    public static ValidationResult ValidatePassword(string? plainPassword)
+    {
+        if (string.IsNullOrEmpty(plainPassword))
+            return ValidationResult.Fail("Укажите пароль.");
+        if (plainPassword.Length < 6)
+            return ValidationResult.Fail("Пароль должен содержать не менее 6 символов.");
+        if (plainPassword.Length > 100)
+            return ValidationResult.Fail("Пароль не должен превышать 100 символов.");
+        return ValidationResult.Ok();
+    }
+
+    public static ValidationResult ValidateUser(User user, string? plainPassword, bool requirePassword)
+    {
+        if (string.IsNullOrWhiteSpace(user.Login))
+            return ValidationResult.Fail("Укажите логин пользователя.");
+        var login = user.Login.Trim();
+        if (!LoginRegex().IsMatch(login))
+            return ValidationResult.Fail("Логин должен содержать от 3 до 50 символов (латинские буквы, цифры, '_', '-', '.').");
+        if (string.IsNullOrWhiteSpace(user.FullName))
+            return ValidationResult.Fail("Укажите ФИО пользователя.");
+        if (user.FullName.Trim().Length > 120)
+            return ValidationResult.Fail("ФИО пользователя не должно превышать 120 символов.");
+        if (user.IdRole <= 0)
+            return ValidationResult.Fail("Выберите роль пользователя.");
+
+        if (requirePassword || !string.IsNullOrEmpty(plainPassword))
+        {
+            return ValidatePassword(plainPassword);
+        }
 
         return ValidationResult.Ok();
     }
