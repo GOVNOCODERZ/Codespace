@@ -1,0 +1,60 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName "Liberation Sans"
+skinparam defaultFontSize 13
+skinparam actorStyle awesome
+
+actor "Администратор" as Admin
+actor "Менеджер\nпо снабжению" as Manager
+actor "Кладовщик" as Storekeeper
+
+rectangle "ИС «Отдел снабжения»" {
+    usecase "Авторизация и настройка\nподключения к БД" as UC_Auth
+    usecase "Просмотр номенклатуры,\nостатков и дефицита" as UC_ViewStock
+    usecase "Ведение справочников\n(ТМЦ, категории, поставщики,\nподразделения)" as UC_Catalogs
+    usecase "Оформление и согласование\nзаявок подразделений" as UC_Requests
+    usecase "Формирование заказов\nпоставщикам (в т.ч. по дефициту)" as UC_Orders
+    usecase "Приёмка поставки по заказу\n(sp_receive_order_item)" as UC_Receive
+    usecase "Выдача ТМЦ по заявке\n(sp_issue_material_for_request)" as UC_Issue
+    usecase "Ведение журнала\nдвижения ТМЦ" as UC_Movements
+    usecase "Формирование отчётов\nи экспорт (HTML / CSV)" as UC_Reports
+    usecase "Просмотр интерактивных\nграфиков и экспорт PNG" as UC_Charts
+    usecase "Управление пользователями,\nролями и паролями" as UC_Users
+    usecase "Создание резервной копии БД\n(SQL-дамп через mysqldump)" as UC_Backup
+}
+
+Admin --> UC_Auth
+Admin --> UC_ViewStock
+Admin --> UC_Catalogs
+Admin --> UC_Requests
+Admin --> UC_Orders
+Admin --> UC_Receive
+Admin --> UC_Issue
+Admin --> UC_Movements
+Admin --> UC_Reports
+Admin --> UC_Charts
+Admin --> UC_Users
+Admin --> UC_Backup
+
+Manager --> UC_Auth
+Manager --> UC_ViewStock
+Manager --> UC_Catalogs
+Manager --> UC_Requests
+Manager --> UC_Orders
+Manager --> UC_Movements
+Manager --> UC_Reports
+Manager --> UC_Charts
+
+Storekeeper --> UC_Auth
+Storekeeper --> UC_ViewStock
+Storekeeper --> UC_Receive
+Storekeeper --> UC_Issue
+Storekeeper --> UC_Movements
+Storekeeper --> UC_Reports
+
+UC_Orders ..> UC_ViewStock : <<include>>
+UC_Receive ..> UC_Movements : <<include>>
+UC_Issue ..> UC_Movements : <<include>>
+@enduml

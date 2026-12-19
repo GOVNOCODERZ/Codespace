@@ -1,0 +1,55 @@
+flowchart TB
+    %% Структурная схема программной системы «Отдел снабжения» (.NET 10 WinForms + MySQL 5.7)
+
+    subgraph ROLES["Роли пользователей (RBAC)"]
+        direction LR
+        R_ADMIN["Администратор<br/>(Все 9 разделов + дамп БД)"]
+        R_MANAGER["Менеджер по снабжению<br/>(8 разделов без Пользователей)"]
+        R_STORE["Кладовщик<br/>(5 разделов: склад, приёмка, выдача, отчёты)"]
+    end
+
+    subgraph UI["Слой представления (Forms и Controls, WinForms .NET 10)"]
+        direction TB
+        LOGIN["LoginForm / ConnectionSettingsForm<br/>(Авторизация и настройка appsettings.json)"]
+        MAIN["MainForm<br/>(Навигация по ролям, строка состояния)"]
+        subgraph CONTROLS["Модули разделов (Controls / ISectionView)"]
+            direction LR
+            C1["MaterialsControl<br/>SuppliersControl<br/>DepartmentsControl"]
+            C2["RequestsControl<br/>OrdersControl<br/>MovementsControl"]
+            C3["ReportsControl<br/>ChartsControl<br/>UsersControl"]
+        end
+        MODALS["Модальные формы (Forms)<br/>MaterialEdit, OrderEdit, ReceiveOrderItem,<br/>RequestEdit, IssueMaterial, MovementEdit, UserEdit"]
+        LOGIN --> MAIN
+        MAIN --> CONTROLS
+        CONTROLS --> MODALS
+    end
+
+    subgraph SERVICES["Слой сервисов и утилит (Services & UI)"]
+        direction LR
+        S_AUTH["AppSession & RolePermissions<br/>PasswordHelper (salt:SHA-256)"]
+        S_VAL["InputValidator<br/>DbErrorHelper, UiHelper"]
+        S_EXP["ReportExportService (HTML/CSV)<br/>ChartBuilderService (ScottPlot)"]
+        S_BKP["DatabaseBackupService<br/>(mysqldump.exe)"]
+    end
+
+    subgraph DATA["Слой доступа к данным (Data & Models)"]
+        direction LR
+        FACTORY["DbConnectionFactory<br/>(MySqlConnector, параметризованный SQL)"]
+        REPOS["Репозитории (9 шт.)<br/>Auth, Material, Supplier, Department,<br/>Request, Order, Movement, Report, User"]
+        MODELS["Модели и проекции (16 классов)<br/>MaterialStockView, PurchaseOrderFullView,<br/>SupplyRequestFullView, StockMovementFullView"]
+        FACTORY --- REPOS
+        REPOS --- MODELS
+    end
+
+    subgraph DB["Сервер СУБД MySQL 5.7 (InnoDB, utf8mb4_unicode_ci)"]
+        direction LR
+        TABLES["11 таблиц (3НФ)<br/>roles, users, departments, material_categories,<br/>materials, suppliers, supply_requests, request_items,<br/>purchase_orders, order_items, stock_movements"]
+        LOGIC["Бизнес-логика в БД<br/>15 триггеров (валидация, суммы, остатки)<br/>2 процедуры: sp_receive_order_item,<br/>sp_issue_material_for_request<br/>6 представлений (VIEW)"]
+    end
+
+    ROLES --> LOGIN
+    UI --> SERVICES
+    SERVICES --> DATA
+    UI --> DATA
+    DATA -->|"TCP/IP 3306 (MySqlConnector)"| DB
+    S_BKP -->|"Резервная копия .sql"| DB

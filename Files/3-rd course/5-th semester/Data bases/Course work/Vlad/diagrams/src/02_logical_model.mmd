@@ -1,0 +1,127 @@
+erDiagram
+    %% Логическая модель БД «Отдел снабжения» (3НФ, 11 отношений)
+
+    roles {
+        int id_role PK
+        string role_code UK
+        string role_name
+        string description
+    }
+
+    users {
+        int id_user PK
+        string login UK
+        string password_hash
+        string full_name
+        int id_role FK
+        bool is_active
+        datetime created_at
+    }
+
+    departments {
+        int id_department PK
+        string dept_name UK
+        string head_name
+        string phone
+        decimal monthly_budget
+    }
+
+    material_categories {
+        int id_category PK
+        string category_name UK
+        string description
+    }
+
+    materials {
+        int id_material PK
+        string sku UK
+        string material_name
+        int id_category FK
+        string unit
+        decimal min_stock
+        decimal current_stock
+        decimal unit_price
+        string description
+    }
+
+    suppliers {
+        int id_supplier PK
+        string supplier_name UK
+        string inn UK
+        string address
+        string phone
+        string email
+        string contact_person
+        decimal rating
+    }
+
+    supply_requests {
+        int id_request PK
+        string request_number UK
+        int id_department FK
+        int id_user FK
+        date request_date
+        date needed_date
+        enum status
+        string comment
+    }
+
+    request_items {
+        int id_request_item PK
+        int id_request FK,UK
+        int id_material FK,UK
+        decimal qty_requested
+        decimal qty_issued
+    }
+
+    purchase_orders {
+        int id_order PK
+        string order_number UK
+        int id_supplier FK
+        int id_user FK
+        date order_date
+        date expected_date
+        enum status
+        decimal total_amount
+        string comment
+    }
+
+    order_items {
+        int id_order_item PK
+        int id_order FK,UK
+        int id_material FK,UK
+        decimal qty_ordered
+        decimal qty_received
+        decimal unit_price
+    }
+
+    stock_movements {
+        int id_movement PK
+        string doc_number
+        enum movement_type
+        datetime movement_date
+        int id_material FK
+        decimal quantity
+        decimal unit_price
+        int id_order FK
+        int id_department FK
+        int id_request FK
+        int id_user FK
+        string notes
+    }
+
+    roles ||--o{ users : "id_role"
+    material_categories ||--o{ materials : "id_category"
+    departments ||--o{ supply_requests : "id_department"
+    users ||--o{ supply_requests : "id_user"
+    supply_requests ||--|{ request_items : "id_request"
+    materials ||--o{ request_items : "id_material"
+    suppliers ||--o{ purchase_orders : "id_supplier"
+    users ||--o{ purchase_orders : "id_user"
+    purchase_orders ||--|{ order_items : "id_order"
+    materials ||--o{ order_items : "id_material"
+    materials ||--o{ stock_movements : "id_material"
+    users ||--o{ stock_movements : "id_user"
+    purchase_orders |o--o{ stock_movements : "id_order"
+    departments |o--o{ stock_movements : "id_department"
+    supply_requests |o--o{ stock_movements : "id_request"
