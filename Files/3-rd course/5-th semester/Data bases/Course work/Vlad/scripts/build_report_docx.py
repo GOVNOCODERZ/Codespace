@@ -32,7 +32,7 @@ COLOR_BLACK = RGBColor(0, 0, 0)
 
 # Regex for inline markdown tokens: **bold**, *italic*, `code`, [text](url)
 INLINE_TOKEN_RE = re.compile(
-    r"(\*\*[^*]+?\*\*|\*[^*]+?\*|`[^`]+?`|\[[^\]]+?\]\([^)]+?\))"
+    r"(\*\*(?:(?!\*\*).)+?\*\*|\*[^*]+?\*|`[^`]+?`|\[[^\]]+?\]\([^)]+?\))"
 )
 
 # Regex for Latin words/identifiers (excluding URLs)
@@ -81,12 +81,12 @@ def add_formatted_runs(
             continue
         if part.startswith("**") and part.endswith("**"):
             inner = part[2:-2]
-            _emit_latin_aware(
+            add_formatted_runs(
                 paragraph,
                 inner,
                 size_pt=size_pt,
-                bold=True,
-                italic=base_italic,
+                base_bold=True,
+                base_italic=base_italic,
                 italicize_latin=italicize_latin,
             )
         elif part.startswith("*") and part.endswith("*"):
@@ -187,38 +187,53 @@ def replace_text_in_paragraph(paragraph, replacements: list[tuple[str, str]]) ->
             r.text = ""
 
 
+def replace_text_preserving_runs(paragraph, replacements: list[tuple[str, str]]) -> None:
+    """Replace substrings inside individual runs to preserve template underlines/formatting."""
+    for old, new in replacements:
+        if not old:
+            continue
+        replaced_in_run = False
+        for r in paragraph.runs:
+            if old in r.text:
+                r.text = r.text.replace(old, new)
+                replaced_in_run = True
+        if not replaced_in_run and old in paragraph.text:
+            replace_text_in_paragraph(paragraph, [(old, new)])
+
+
 def update_template_front_matter(doc: docx.Document) -> None:
-    """Update title page and assignment sheet placeholders while preserving layout."""
+    """Update title page and assignment sheet while preserving template layout and А.И. Пахирка."""
     title_replacements = [
-        ("А.И.\xa0Пахирка", "[ФИО РУКОВОДИТЕЛЯ]"),
-        ("А.И. Пахирка", "[ФИО РУКОВОДИТЕЛЯ]"),
         ("БПИ20-01, 161239***", "БПИ24-02, 24151430"),
         ("И.И. Иванов", "В.Т. Гордов"),
         ("2020 г.", "2026 г."),
     ]
     for p in doc.paragraphs[:40]:
-        replace_text_in_paragraph(p, title_replacements)
+        replace_text_preserving_runs(p, title_replacements)
+
+    # Remove 1 blank padding paragraph before "Красноярск 2026 г." so title page never spills onto page 2
+    for p in doc.paragraphs[27:33]:
+        if not p.text.strip():
+            p._element.getparent().remove(p._element)
+            break
 
     # Table 0: Title on cover page
     if len(doc.tables) >= 1:
         t0 = doc.tables[0]
         if len(t0.rows) >= 2:
             for p in t0.rows[0].cells[0].paragraphs:
-                replace_text_in_paragraph(p, [("Первая строка названия темы", "База данных")])
+                replace_text_preserving_runs(p, [("Первая строка названия темы", "База данных")])
             for p in t0.rows[1].cells[0].paragraphs:
-                replace_text_in_paragraph(p, [("вторая строка названия темы", "«Отдел снабжения»")])
+                replace_text_preserving_runs(p, [("вторая строка названия темы", "«Отдел снабжения»")])
 
-    # Table 1: Assignment sheet (ЗАДАНИЕ)
+    # Table 1: Assignment sheet (ЗАДАНИЕ) — keep Пахирка А.И., доцент кафедры ИВТ intact
     if len(doc.tables) >= 2:
         t1 = doc.tables[1]
         assign_replacements = [
-            ("Иванову Ивану Ивановичу", "Гордову В.Т."),
+            ("Иванову Ивану Ивановичу", "Гордову Владиславу Тимофеевичу"),
             ("БПИ 20-01", "БПИ24-02"),
             ("Первая строка названия темы", "База данных «Отдел снабжения»"),
             ("вторая строка названия темы", ""),
-            ("Пахирка А.И., доцент кафедры ИВТ", "[ФИО РУКОВОДИТЕЛЯ]"),
-            ("Дата выдачи задания:", "Дата выдачи задания: [ДАТА]"),
-            ("Срок сдачи курсовой работы", "Срок сдачи курсовой работы [ДАТА]"),
         ]
         seen_cells = set()
         for row in t1.rows:
@@ -228,7 +243,39 @@ def update_template_front_matter(doc: docx.Document) -> None:
                     continue
                 seen_cells.add(tc)
                 for p in cell.paragraphs:
-                    replace_text_in_paragraph(p, assign_replacements)
+                    replace_text_preserving_runs(p, assign_replacements)
+
+        # Theoretical tasks (rows 7..13) and practical tasks (rows 16..22)
+        theoretical_tasks = [
+            "1. Анализ предметной области «Отдел снабжения» и обзор программных аналогов.",
+            "2. Концептуальное проектирование БД, построение глобальной ER-модели.",
+            "3. Логическое проектирование БД и нормализация отношений до 3НФ.",
+            "4. Сравнительный анализ и обоснование выбора целевой СУБД MySQL 5.7.",
+            "5. Физическое проектирование таблиц, ключей, ограничений и индексов БД.",
+            "6. Моделирование прецедентов и бизнес-процессов работы системы.",
+            "7. Разработка структуры программной системы и матрицы прав доступа.",
+        ]
+        practical_tasks = [
+            "1. Реализация базы данных в СУБД MySQL 5.7 (12 таблиц, 445 записей).",
+            "2. Разработка настольного клиентского приложения на языке C# (WinForms).",
+            "3. Реализация ролевой политики доступа для трёх групп пользователей.",
+            "4. Реализация поиска, фильтрации, контроля дефицита, автозаказа и галереи фото.",
+            "5. Реализация подсистемы аналитических графиков, печатных отчётов и накладных.",
+            "6. Разработка руководства программиста и краткого руководства пользователя.",
+            "7. Функциональное тестирование приложения и проверка бизнес-правил БД.",
+        ]
+
+        for offset, text in enumerate(theoretical_tasks):
+            p = t1.rows[7 + offset].cells[0].paragraphs[0]
+            p.text = ""
+            set_paragraph_sto(p, align=WD_ALIGN_PARAGRAPH.LEFT, first_indent_cm=0.0, space_before_pt=0.0, space_after_pt=0.0, line_spacing=1.0)
+            add_formatted_runs(p, text, size_pt=11.0, italicize_latin=True)
+
+        for offset, text in enumerate(practical_tasks):
+            p = t1.rows[16 + offset].cells[0].paragraphs[0]
+            p.text = ""
+            set_paragraph_sto(p, align=WD_ALIGN_PARAGRAPH.LEFT, first_indent_cm=0.0, space_before_pt=0.0, space_after_pt=0.0, line_spacing=1.0)
+            add_formatted_runs(p, text, size_pt=11.0, italicize_latin=True)
 
 
 def enable_update_fields_on_open(doc: docx.Document) -> None:
@@ -237,6 +284,12 @@ def enable_update_fields_on_open(doc: docx.Document) -> None:
         el = OxmlElement("w:updateFields")
         el.set(qn("w:val"), "true")
         settings.append(el)
+
+
+def fix_section_page_numbers(doc: docx.Document) -> None:
+    """Only Title Page (section 0) suppresses its page number; all following sections show numbering."""
+    for idx, section in enumerate(doc.sections):
+        section.different_first_page_header_footer = idx == 0
 
 
 def clear_template_body_after_toc(doc: docx.Document) -> None:
@@ -316,6 +369,22 @@ def set_table_borders(table) -> None:
     tblPr.append(borders)
 
 
+def set_cell_bottom_double_border(cell) -> None:
+    tcPr = cell._tc.get_or_add_tcPr()
+    tcBorders = tcPr.find(qn("w:tcBorders"))
+    if tcBorders is None:
+        tcBorders = OxmlElement("w:tcBorders")
+        tcPr.append(tcBorders)
+    existing_bottom = tcBorders.find(qn("w:bottom"))
+    if existing_bottom is not None:
+        tcBorders.remove(existing_bottom)
+    tcBorders.append(
+        parse_xml(
+            f'<w:bottom {nsdecls("w")} w:val="double" w:sz="4" w:space="0" w:color="000000"/>'
+        )
+    )
+
+
 def set_row_header_and_nosplit(row, is_header: bool) -> None:
     trPr = row._tr.get_or_add_trPr()
     if is_header and trPr.find(qn("w:tblHeader")) is None:
@@ -354,7 +423,47 @@ def is_md_table_separator(line: str) -> bool:
     return bool(cells) and all(re.match(r"^:?-{2,}:?$", c.replace(" ", "")) for c in cells)
 
 
-def render_table(doc: docx.Document, table_lines: list[str]) -> None:
+def set_cell_width_dxa(cell, width_dxa: int) -> None:
+    tcPr = cell._tc.get_or_add_tcPr()
+    existing = tcPr.find(qn("w:tcW"))
+    if existing is not None:
+        tcPr.remove(existing)
+    tcPr.append(parse_xml(f'<w:tcW {nsdecls("w")} w:w="{width_dxa}" w:type="dxa"/>'))
+
+
+def set_cell_shading(cell, fill_hex: str = "F2F2F2") -> None:
+    tcPr = cell._tc.get_or_add_tcPr()
+    existing = tcPr.find(qn("w:shd"))
+    if existing is not None:
+        tcPr.remove(existing)
+    tcPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:val="clear" w:color="auto" w:fill="{fill_hex}"/>'))
+
+
+def parse_cols_directive(comment_text: str) -> list[float] | None:
+    m = re.search(r"cols\s*:\s*([0-9.,\s]+)", comment_text, re.IGNORECASE)
+    if not m:
+        return None
+    vals = []
+    for part in m.group(1).split(","):
+        part = part.strip()
+        if part:
+            vals.append(float(part))
+    return vals if vals else None
+
+
+def parse_img_directive(comment_text: str) -> tuple[float, float] | None:
+    mw = re.search(r"max_w\s*=\s*([0-9.]+)", comment_text, re.IGNORECASE)
+    mh = re.search(r"max_h\s*=\s*([0-9.]+)", comment_text, re.IGNORECASE)
+    if not (mw or mh):
+        return None
+    return (float(mw.group(1)) if mw else 15.0, float(mh.group(1)) if mh else 14.0)
+
+
+def render_table(
+    doc: docx.Document,
+    table_lines: list[str],
+    col_widths_cm: list[float] | None = None,
+) -> None:
     rows_data: list[list[str]] = []
     for idx, line in enumerate(table_lines):
         if idx == 1 and is_md_table_separator(line):
@@ -366,30 +475,96 @@ def render_table(doc: docx.Document, table_lines: list[str]) -> None:
 
     ncols = max(len(r) for r in rows_data)
     nrows = len(rows_data)
-    font_size = 11.0 if ncols <= 5 else 10.5
+    if nrows > 22:
+        font_size, pad_tb, pad_lr = 9.5, 18, 50
+    elif nrows > 12:
+        font_size, pad_tb, pad_lr = 10.0, 22, 55
+    else:
+        font_size, pad_tb, pad_lr = 10.5, 30, 65
 
     tbl = doc.add_table(rows=nrows, cols=ncols)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-    tbl.autofit = True
     set_table_borders(tbl)
 
-    # Total usable width = 210 - 25 - 15 = 170 mm = 17.0 cm
+    # Total usable width = 210 - 25 - 15 = 170 mm = 17.0 cm = 9639 dxa
+    total_dxa = 9639
     tblPr = tbl._tbl.tblPr
-    tblW = parse_xml(f'<w:tblW {nsdecls("w")} w:w="9639" w:type="dxa"/>')
     existing_w = tblPr.find(qn("w:tblW"))
     if existing_w is not None:
         tblPr.remove(existing_w)
-    tblPr.append(tblW)
+    tblPr.append(parse_xml(f'<w:tblW {nsdecls("w")} w:w="{total_dxa}" w:type="dxa"/>'))
+
+    col_dxa: list[int] | None = None
+    if col_widths_cm and len(col_widths_cm) == ncols:
+        tbl.autofit = False
+        existing_layout = tblPr.find(qn("w:tblLayout"))
+        if existing_layout is not None:
+            tblPr.remove(existing_layout)
+        tblPr.append(parse_xml(f'<w:tblLayout {nsdecls("w")} w:type="fixed"/>'))
+
+        raw_sum = sum(col_widths_cm)
+        col_dxa = [round(w / raw_sum * total_dxa) for w in col_widths_cm]
+        col_dxa[-1] += total_dxa - sum(col_dxa)
+
+        tblGrid = tbl._tbl.find(qn("w:tblGrid"))
+        if tblGrid is None:
+            tblGrid = OxmlElement("w:tblGrid")
+            tbl._tbl.insert(1, tblGrid)
+        else:
+            for gc in list(tblGrid):
+                tblGrid.remove(gc)
+        for w_dxa in col_dxa:
+            tblGrid.append(parse_xml(f'<w:gridCol {nsdecls("w")} w:w="{w_dxa}"/>'))
+    else:
+        tbl.autofit = True
 
     for r_idx, row_vals in enumerate(rows_data):
         row = tbl.rows[r_idx]
         is_hdr = r_idx == 0
+        is_group_hdr = (
+            r_idx > 0
+            and ncols > 1
+            and len(row_vals) >= 1
+            and row_vals[0].startswith("**")
+            and all((row_vals[c] if c < len(row_vals) else "") == "" for c in range(1, ncols))
+        )
         set_row_header_and_nosplit(row, is_header=is_hdr)
+
+        if is_group_hdr:
+            merged_cell = row.cells[0].merge(row.cells[ncols - 1])
+            merged_cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+            set_cell_margins(merged_cell, top_dxa=20, bottom_dxa=20, left_dxa=pad_lr, right_dxa=pad_lr)
+            set_cell_width_dxa(merged_cell, total_dxa)
+            set_cell_shading(merged_cell, "F2F2F2")
+            p = merged_cell.paragraphs[0]
+            p.text = ""
+            set_paragraph_sto(
+                p,
+                align=WD_ALIGN_PARAGRAPH.CENTER,
+                first_indent_cm=0.0,
+                space_before_pt=0.0,
+                space_after_pt=0.0,
+                line_spacing=1.0,
+                keep_with_next=True,
+            )
+            add_formatted_runs(
+                p,
+                row_vals[0],
+                size_pt=font_size,
+                base_bold=True,
+                italicize_latin=True,
+            )
+            continue
+
         for c_idx in range(ncols):
             val = row_vals[c_idx] if c_idx < len(row_vals) else ""
             cell = row.cells[c_idx]
             cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
-            set_cell_margins(cell)
+            set_cell_margins(cell, top_dxa=pad_tb, bottom_dxa=pad_tb, left_dxa=pad_lr, right_dxa=pad_lr)
+            if col_dxa is not None:
+                set_cell_width_dxa(cell, col_dxa[c_idx])
+            if is_hdr:
+                set_cell_bottom_double_border(cell)
             p = cell.paragraphs[0]
             p.text = ""
             set_paragraph_sto(
@@ -422,13 +597,23 @@ def resolve_image_path(md_path: Path, img_rel: str) -> Path:
     raise FileNotFoundError(f"Image not found: {img_rel} (from {md_path})")
 
 
-def render_image(doc: docx.Document, img_path: Path) -> None:
+def render_image(
+    doc: docx.Document,
+    img_path: Path,
+    max_w_cm: float | None = None,
+    max_h_cm: float | None = None,
+) -> None:
     with Image.open(img_path) as im:
         w_px, h_px = im.size
 
-    # Fit inside 16.5 cm width x 20.0 cm height
-    max_w_cm = 16.5
-    max_h_cm = 20.0
+    if max_w_cm is None or max_h_cm is None:
+        if w_px < 700:
+            default_w, default_h = 8.5, 6.5
+        else:
+            default_w, default_h = 15.0, 14.0
+        max_w_cm = max_w_cm if max_w_cm is not None else default_w
+        max_h_cm = max_h_cm if max_h_cm is not None else default_h
+
     aspect = h_px / max(w_px, 1)
     width_cm = max_w_cm
     height_cm = width_cm * aspect
@@ -441,8 +626,8 @@ def render_image(doc: docx.Document, img_path: Path) -> None:
         p,
         align=WD_ALIGN_PARAGRAPH.CENTER,
         first_indent_cm=0.0,
-        space_before_pt=6.0,
-        space_after_pt=3.0,
+        space_before_pt=12.0,
+        space_after_pt=2.0,
         keep_with_next=True,
     )
     run = p.add_run()
@@ -450,24 +635,32 @@ def render_image(doc: docx.Document, img_path: Path) -> None:
 
 
 def render_code_block(doc: docx.Document, code_lines: list[str]) -> None:
+    total = len(code_lines)
     for idx, line in enumerate(code_lines):
         p = doc.add_paragraph()
+        keep_next = idx < 3 and idx < total - 1
         set_paragraph_sto(
             p,
             align=WD_ALIGN_PARAGRAPH.LEFT,
             first_indent_cm=0.0,
             space_before_pt=2.0 if idx == 0 else 0.0,
-            space_after_pt=4.0 if idx == len(code_lines) - 1 else 0.0,
+            space_after_pt=4.0 if idx == total - 1 else 0.0,
             line_spacing=1.0,
+            keep_with_next=keep_next,
         )
-        p.paragraph_format.left_indent = Cm(0.5)
+        p.paragraph_format.left_indent = Cm(0.3)
+        p.paragraph_format.widow_control = True
         r = p.add_run(line if line else " ")
-        set_run_font(r, FONT_CODE, 10.0, bold=False, italic=False)
+        set_run_font(r, FONT_CODE, 9.0, bold=False, italic=False)
 
 
 def process_markdown_files(doc: docx.Document, md_files: list[Path]) -> dict[str, int]:
     stats = {"h1": 0, "h2": 0, "tables": 0, "figures": 0, "listings": 0, "paragraphs": 0}
     first_h1 = True
+    in_references = False
+    pending_col_widths_cm: list[float] | None = None
+    pending_img_box: tuple[float, float] | None = None
+    pending_page_break = False
 
     for md_path in md_files:
         lines = md_path.read_text(encoding="utf-8").splitlines()
@@ -479,6 +672,21 @@ def process_markdown_files(doc: docx.Document, md_files: list[Path]) -> dict[str
 
             # Skip blank lines and horizontal rules
             if not stripped or stripped == "---":
+                i += 1
+                continue
+
+            # HTML comment directives: <!-- cols: ... --> / <!-- img: max_w=..., max_h=... --> / <!-- pagebreak -->
+            comment_m = re.match(r"^<!--(.*)-->$", stripped)
+            if comment_m:
+                c_body = comment_m.group(1)
+                if re.search(r"\bpagebreak\b", c_body, re.IGNORECASE):
+                    pending_page_break = True
+                cols_hint = parse_cols_directive(c_body)
+                if cols_hint is not None:
+                    pending_col_widths_cm = cols_hint
+                img_hint = parse_img_directive(c_body)
+                if img_hint is not None:
+                    pending_img_box = img_hint
                 i += 1
                 continue
 
@@ -499,16 +707,29 @@ def process_markdown_files(doc: docx.Document, md_files: list[Path]) -> dict[str
                 while i < n and lines[i].strip().startswith("|"):
                     tbl_lines.append(lines[i])
                     i += 1
-                render_table(doc, tbl_lines)
-                add_empty_line(doc)
-                stats["tables"] += 1
+                render_table(doc, tbl_lines, col_widths_cm=pending_col_widths_cm)
+                pending_col_widths_cm = None
+                next_idx = i
+                while next_idx < n and not lines[next_idx].strip():
+                    next_idx += 1
+                next_is_pb = (
+                    next_idx < n
+                    and lines[next_idx].strip().startswith("<!--")
+                    and re.search(r"\bpagebreak\b", lines[next_idx], re.IGNORECASE) is not None
+                )
+                if not next_is_pb:
+                    add_empty_line(doc, size_pt=12.0)
                 continue
 
             # Image ![alt](path)
             img_m = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)$", stripped)
             if img_m:
                 img_path = resolve_image_path(md_path, img_m.group(2))
-                render_image(doc, img_path)
+                if pending_img_box is not None:
+                    render_image(doc, img_path, max_w_cm=pending_img_box[0], max_h_cm=pending_img_box[1])
+                else:
+                    render_image(doc, img_path)
+                pending_img_box = None
                 stats["figures"] += 1
                 i += 1
                 continue
@@ -516,6 +737,7 @@ def process_markdown_files(doc: docx.Document, md_files: list[Path]) -> dict[str
             # Heading 1 (# ...)
             if stripped.startswith("# ") and not stripped.startswith("## "):
                 title = stripped[2:].strip()
+                in_references = title.upper().startswith("СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ")
                 p = doc.add_paragraph(style="Heading 1")
                 p.text = ""
                 set_paragraph_sto(
@@ -525,11 +747,12 @@ def process_markdown_files(doc: docx.Document, md_files: list[Path]) -> dict[str
                     else WD_ALIGN_PARAGRAPH.LEFT,
                     first_indent_cm=0.0 if not re.match(r"^\d+", title) else 1.25,
                     space_before_pt=0.0,
-                    space_after_pt=12.0,
+                    space_after_pt=6.0 if in_references else 12.0,
                     keep_with_next=True,
                     page_break_before=not first_h1,
                 )
                 first_h1 = False
+                pending_page_break = False
                 add_formatted_runs(p, title, size_pt=14.0, base_bold=True, italicize_latin=False)
                 stats["h1"] += 1
                 i += 1
@@ -547,7 +770,9 @@ def process_markdown_files(doc: docx.Document, md_files: list[Path]) -> dict[str
                     space_before_pt=12.0,
                     space_after_pt=12.0,
                     keep_with_next=True,
+                    page_break_before=pending_page_break,
                 )
+                pending_page_break = False
                 add_formatted_runs(p, title, size_pt=14.0, base_bold=True, italicize_latin=False)
                 stats["h2"] += 1
                 i += 1
@@ -564,14 +789,38 @@ def process_markdown_files(doc: docx.Document, md_files: list[Path]) -> dict[str
                     space_before_pt=6.0,
                     space_after_pt=6.0,
                     keep_with_next=True,
+                    page_break_before=pending_page_break,
                 )
+                pending_page_break = False
                 add_formatted_runs(p, title, size_pt=14.0, base_bold=True, italicize_latin=True)
+                i += 1
+                continue
+
+            # Continued / Ending table caption (right-aligned per СТО 7.5.04-2019 п. 7.6.10)
+            if re.match(r"^(\*\*)?(Продолжение|Окончание)\s+таблицы\s+[А-ЯA-Z0-9]+\.\d+", stripped):
+                cap = stripped
+                if cap.startswith("**") and cap.endswith("**"):
+                    cap = cap[2:-2]
+                p = doc.add_paragraph()
+                set_paragraph_sto(
+                    p,
+                    align=WD_ALIGN_PARAGRAPH.RIGHT,
+                    first_indent_cm=0.0,
+                    space_before_pt=0.0,
+                    space_after_pt=3.0,
+                    keep_with_next=True,
+                    page_break_before=pending_page_break,
+                )
+                pending_page_break = False
+                add_formatted_runs(p, cap, size_pt=12.0, base_bold=False, italicize_latin=True)
                 i += 1
                 continue
 
             # Captions: Таблица / Листинг / Рисунок
             if re.match(r"^(\*\*)?Таблица\s+[А-ЯA-Z0-9]+\.\d+", stripped):
-                cap = stripped.strip("*")
+                cap = stripped
+                if cap.startswith("**") and cap.endswith("**"):
+                    cap = cap[2:-2]
                 p = doc.add_paragraph()
                 set_paragraph_sto(
                     p,
@@ -580,13 +829,18 @@ def process_markdown_files(doc: docx.Document, md_files: list[Path]) -> dict[str
                     space_before_pt=6.0,
                     space_after_pt=3.0,
                     keep_with_next=True,
+                    page_break_before=pending_page_break,
                 )
-                add_formatted_runs(p, cap, size_pt=12.0, base_bold=False, italicize_latin=False)
+                pending_page_break = False
+                add_formatted_runs(p, cap, size_pt=12.0, base_bold=False, italicize_latin=True)
+                stats["tables"] += 1
                 i += 1
                 continue
 
             if re.match(r"^(\*\*)?Листинг\s+[А-ЯA-Z0-9]+\.\d+", stripped):
-                cap = stripped.strip("*")
+                cap = stripped
+                if cap.startswith("**") and cap.endswith("**"):
+                    cap = cap[2:-2]
                 p = doc.add_paragraph()
                 set_paragraph_sto(
                     p,
@@ -595,23 +849,29 @@ def process_markdown_files(doc: docx.Document, md_files: list[Path]) -> dict[str
                     space_before_pt=6.0,
                     space_after_pt=3.0,
                     keep_with_next=True,
+                    page_break_before=pending_page_break,
                 )
-                add_formatted_runs(p, cap, size_pt=12.0, base_bold=False, italicize_latin=False)
+                pending_page_break = False
+                add_formatted_runs(p, cap, size_pt=12.0, base_bold=False, italicize_latin=True)
                 stats["listings"] += 1
                 i += 1
                 continue
 
             if re.match(r"^(\*)?Рисунок\s+[А-ЯA-Z0-9]+\.\d+", stripped):
-                cap = stripped.strip("*")
+                cap = stripped
+                if cap.startswith("**") and cap.endswith("**"):
+                    cap = cap[2:-2]
+                elif cap.startswith("*") and cap.endswith("*") and cap.count("*") == 2:
+                    cap = cap[1:-1]
                 p = doc.add_paragraph()
                 set_paragraph_sto(
                     p,
                     align=WD_ALIGN_PARAGRAPH.CENTER,
                     first_indent_cm=0.0,
-                    space_before_pt=3.0,
+                    space_before_pt=2.0,
                     space_after_pt=12.0,
                 )
-                add_formatted_runs(p, cap, size_pt=12.0, base_bold=False, italicize_latin=False)
+                add_formatted_runs(p, cap, size_pt=12.0, base_bold=False, italicize_latin=True)
                 i += 1
                 continue
 
@@ -625,8 +885,10 @@ def process_markdown_files(doc: docx.Document, md_files: list[Path]) -> dict[str
                     first_indent_cm=1.25,
                     space_before_pt=0.0,
                     space_after_pt=0.0,
+                    page_break_before=pending_page_break,
                 )
-                add_formatted_runs(p, item_text, size_pt=14.0, italicize_latin=True)
+                pending_page_break = False
+                add_formatted_runs(p, item_text, size_pt=14.0, italicize_latin=not in_references)
                 stats["paragraphs"] += 1
                 i += 1
                 continue
@@ -635,12 +897,14 @@ def process_markdown_files(doc: docx.Document, md_files: list[Path]) -> dict[str
             p = doc.add_paragraph()
             set_paragraph_sto(
                 p,
-                align=WD_ALIGN_PARAGRAPH.JUSTIFY,
+                align=WD_ALIGN_PARAGRAPH.LEFT if in_references else WD_ALIGN_PARAGRAPH.JUSTIFY,
                 first_indent_cm=1.25,
                 space_before_pt=0.0,
                 space_after_pt=0.0,
+                page_break_before=pending_page_break,
             )
-            add_formatted_runs(p, stripped, size_pt=14.0, italicize_latin=True)
+            pending_page_break = False
+            add_formatted_runs(p, stripped, size_pt=14.0, italicize_latin=not in_references)
             stats["paragraphs"] += 1
             i += 1
 
@@ -671,6 +935,7 @@ def main() -> int:
     update_template_front_matter(doc)
     enable_update_fields_on_open(doc)
     clear_template_body_after_toc(doc)
+    fix_section_page_numbers(doc)
 
     stats = process_markdown_files(doc, md_files)
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)

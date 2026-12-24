@@ -30,7 +30,7 @@ CREATE TABLE `departments` (
   `monthly_budget` decimal(12,2) NOT NULL DEFAULT '0.00' COMMENT 'Месячный бюджет на снабжение, руб.',
   PRIMARY KEY (`id_department`),
   UNIQUE KEY `uq_departments_name` (`dept_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Подразделения предприятия';
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Подразделения предприятия';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -51,7 +51,7 @@ UNLOCK TABLES;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER tr_departments_bi
+/*!50003 CREATE*/ /*!50003 TRIGGER tr_departments_bi
 BEFORE INSERT ON departments
 FOR EACH ROW
 BEGIN
@@ -74,7 +74,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER tr_departments_bu
+/*!50003 CREATE*/ /*!50003 TRIGGER tr_departments_bu
 BEFORE UPDATE ON departments
 FOR EACH ROW
 BEGIN
@@ -102,7 +102,7 @@ CREATE TABLE `material_categories` (
   `description` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Описание категории',
   PRIMARY KEY (`id_category`),
   UNIQUE KEY `uq_categories_name` (`category_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Категории ТМЦ';
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Категории ТМЦ';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -114,6 +114,120 @@ LOCK TABLES `material_categories` WRITE;
 INSERT INTO `material_categories` VALUES (1,'Металлопрокат','Листовой, сортовой и трубный прокат из углеродистых и легированных сталей'),(2,'Электрокомпоненты','Кабельно-проводниковая продукция, автоматические выключатели, датчики и реле'),(3,'Крепёжные изделия','Болты, гайки, шайбы, винты, анкеры по ГОСТ и DIN'),(4,'Упаковочные материалы','Стрейч-плёнка, гофротара, полипропиленовая лента, скотч и поддоны'),(5,'Спецодежда и СИЗ','Защитные костюмы, перчатки, каски, очки, респираторы и спецобувь'),(6,'Расходные материалы','Сварочные электроды, отрезные круги, СОЖ, смазочные материалы и ветошь'),(7,'Инструмент и оснастка','Свёрла, фрезы, резцы, измерительный и слесарно-монтажный инструмент');
 /*!40000 ALTER TABLE `material_categories` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `material_photos`
+--
+
+DROP TABLE IF EXISTS `material_photos`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `material_photos` (
+  `id_photo` int(11) NOT NULL AUTO_INCREMENT COMMENT 'Идентификатор фотографии',
+  `id_material` int(11) NOT NULL COMMENT 'Ссылка на материал',
+  `file_path` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'Относительный путь к файлу внутри каталога хранилища фото',
+  `original_name` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Исходное имя загруженного файла',
+  `mime_type` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'MIME-тип (image/jpeg, image/png)',
+  `file_size` int(11) NOT NULL DEFAULT '0' COMMENT 'Размер сохранённого файла, байт',
+  `width_px` int(11) DEFAULT NULL COMMENT 'Ширина, px',
+  `height_px` int(11) DEFAULT NULL COMMENT 'Высота, px',
+  `caption` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Подпись к фото',
+  `sort_order` int(11) NOT NULL DEFAULT '0' COMMENT 'Порядок в галерее',
+  `is_primary` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'Главное фото (обложка карточки)',
+  `uploaded_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Дата и время загрузки',
+  `id_user` int(11) DEFAULT NULL COMMENT 'Пользователь, загрузивший фото',
+  PRIMARY KEY (`id_photo`),
+  UNIQUE KEY `uq_material_photos_path` (`file_path`),
+  KEY `idx_mp_material_order` (`id_material`,`sort_order`),
+  KEY `idx_mp_user` (`id_user`),
+  CONSTRAINT `fk_mp_material` FOREIGN KEY (`id_material`) REFERENCES `materials` (`id_material`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_mp_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=41 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Галерея фотографий ТМЦ (метаданные и относительные пути)';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `material_photos`
+--
+
+LOCK TABLES `material_photos` WRITE;
+/*!40000 ALTER TABLE `material_photos` DISABLE KEYS */;
+INSERT INTO `material_photos` VALUES (6,31,'0031/20261224_151932_0fb40959.jpg','ИНС-001.jpg','image/jpeg',172929,750,1000,NULL,1,1,'2026-12-24 15:19:32',1),(7,32,'0032/20261224_151932_61a238d6.jpg','ИНС-002.jpg','image/jpeg',27986,1000,1000,NULL,1,1,'2026-12-24 15:19:32',1),(8,33,'0033/20261224_151932_018ebb9b.jpg','ИНС-003.jpg','image/jpeg',98330,750,1000,NULL,1,1,'2026-12-24 15:19:32',1),(9,34,'0034/20261224_151932_40044c1d.jpg','ИНС-004.jpg','image/jpeg',79083,1000,1000,NULL,1,1,'2026-12-24 15:19:33',1),(10,35,'0035/20261224_151933_f2aafd5e.jpg','ИНС-005.jpg','image/jpeg',21477,560,504,NULL,1,1,'2026-12-24 15:19:33',1),(11,11,'0011/20261224_151933_a25d9b85.jpg','КРП-001.jpg','image/jpeg',83419,750,1000,NULL,1,1,'2026-12-24 15:19:33',1),(12,12,'0012/20261224_151933_6e5accff.jpg','КРП-002.jpg','image/jpeg',176217,750,1000,NULL,1,1,'2026-12-24 15:19:33',1),(13,13,'0013/20261224_151933_f0a9e2f1.jpg','КРП-003.jpg','image/jpeg',79225,631,858,NULL,1,1,'2026-12-24 15:19:33',1),(14,14,'0014/20261224_151933_7a674a12.jpg','КРП-004.jpg','image/jpeg',137853,999,1000,NULL,1,1,'2026-12-24 15:19:33',1),(15,15,'0015/20261224_151933_39ae9be1.jpg','КРП-005.jpg','image/jpeg',69836,750,1000,NULL,1,1,'2026-12-24 15:19:33',1),(16,1,'0001/20261224_151933_691dbab0.jpg','МЕТ-001.jpg','image/jpeg',97154,1000,1000,NULL,1,1,'2026-12-24 15:19:33',1),(17,2,'0002/20261224_151933_025f2aa8.jpg','МЕТ-002.jpg','image/jpeg',98667,750,1000,NULL,1,1,'2026-12-24 15:19:33',1),(18,3,'0003/20261224_151933_e46aae41.jpg','МЕТ-003.jpg','image/jpeg',100484,750,1000,NULL,1,1,'2026-12-24 15:19:33',1),(19,4,'0004/20261224_151933_2c310b71.jpg','МЕТ-004.jpg','image/jpeg',149150,1000,982,NULL,1,1,'2026-12-24 15:19:33',1),(20,5,'0005/20261224_151933_3e1ba011.jpg','МЕТ-005.jpg','image/jpeg',80095,1000,1000,NULL,1,1,'2026-12-24 15:19:33',1),(21,26,'0026/20261224_151933_bd406caf.jpg','РСХ-001.jpg','image/jpeg',79432,1000,667,NULL,1,1,'2026-12-24 15:19:33',1),(22,27,'0027/20261224_151933_c22ff1fa.jpg','РСХ-002.jpg','image/jpeg',158389,1000,667,NULL,1,1,'2026-12-24 15:19:33',1),(23,28,'0028/20261224_151933_7db15023.jpg','РСХ-003.jpg','image/jpeg',102902,820,1000,NULL,1,1,'2026-12-24 15:19:33',1),(24,29,'0029/20261224_151933_0b170c63.jpg','РСХ-004.jpg','image/jpeg',146079,750,1000,NULL,1,1,'2026-12-24 15:19:33',1),(25,30,'0030/20261224_151933_97db4f18.jpg','РСХ-005.jpg','image/jpeg',87420,1000,1000,NULL,1,1,'2026-12-24 15:19:33',1),(26,21,'0021/20261224_151933_1584a9af.jpg','СИЗ-001.jpg','image/jpeg',124710,750,1000,NULL,1,1,'2026-12-24 15:19:33',1),(27,22,'0022/20261224_151933_ff2ccd75.jpg','СИЗ-002.jpg','image/jpeg',67509,773,1000,NULL,1,1,'2026-12-24 15:19:33',1),(28,23,'0023/20261224_151933_598ef491.jpg','СИЗ-003.jpg','image/jpeg',45604,1000,1000,NULL,1,1,'2026-12-24 15:19:33',1),(29,24,'0024/20261224_151933_334eb289.jpg','СИЗ-004.jpg','image/jpeg',63969,1000,933,NULL,1,1,'2026-12-24 15:19:33',1),(30,25,'0025/20261224_151933_c9982f0d.jpg','СИЗ-005.jpg','image/jpeg',138992,750,1000,NULL,1,1,'2026-12-24 15:19:33',1),(31,16,'0016/20261224_151933_b46d5710.jpg','УПК-001.jpg','image/jpeg',136145,750,1000,NULL,1,1,'2026-12-24 15:19:33',1),(32,17,'0017/20261224_151933_cfd37f0c.jpg','УПК-002.jpg','image/jpeg',79476,750,1000,NULL,1,1,'2026-12-24 15:19:33',1),(33,18,'0018/20261224_151933_da0fe721.jpg','УПК-003.jpg','image/jpeg',89558,750,1000,NULL,1,1,'2026-12-24 15:19:33',1),(34,19,'0019/20261224_151933_00b73c7f.jpg','УПК-004.jpg','image/jpeg',60722,450,600,NULL,1,1,'2026-12-24 15:19:33',1),(35,20,'0020/20261224_151933_9c6b8216.jpg','УПК-005.jpg','image/jpeg',70962,1000,1000,NULL,1,1,'2026-12-24 15:19:33',1),(36,6,'0006/20261224_151933_989cfda7.jpg','ЭЛК-001.jpg','image/jpeg',113711,750,1000,NULL,1,1,'2026-12-24 15:19:33',1),(37,7,'0007/20261224_151933_183035aa.jpg','ЭЛК-002.jpg','image/jpeg',160010,750,1000,NULL,1,1,'2026-12-24 15:19:34',1),(38,8,'0008/20261224_151934_8845b291.jpg','ЭЛК-003.jpg','image/jpeg',42429,600,600,NULL,1,1,'2026-12-24 15:19:34',1),(39,9,'0009/20261224_151934_71716145.jpg','ЭЛК-004.jpg','image/jpeg',128017,1000,1000,NULL,1,1,'2026-12-24 15:19:34',1),(40,10,'0010/20261224_151934_54cc17c9.jpg','ЭЛК-005.jpg','image/jpeg',113815,1000,1000,NULL,1,1,'2026-12-24 15:19:34',1);
+/*!40000 ALTER TABLE `material_photos` ENABLE KEYS */;
+UNLOCK TABLES;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50003 TRIGGER tr_material_photos_bi
+BEFORE INSERT ON material_photos
+FOR EACH ROW
+BEGIN
+    IF NEW.file_path IS NULL OR TRIM(NEW.file_path) = '' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Путь к файлу фотографии не может быть пустым';
+    END IF;
+    IF LEFT(NEW.file_path, 1) IN ('/', '\\')
+       OR SUBSTRING(NEW.file_path, 2, 1) = ':'
+       OR LOCATE('..', NEW.file_path) > 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'В БД допускается только относительный путь к фото внутри каталога хранилища';
+    END IF;
+    IF NEW.mime_type NOT LIKE 'image/%' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Допускаются только файлы изображений (MIME image/*)';
+    END IF;
+    IF NEW.file_size < 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Размер файла не может быть отрицательным';
+    END IF;
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+/*!50003 CREATE*/ /*!50003 TRIGGER tr_material_photos_bu
+BEFORE UPDATE ON material_photos
+FOR EACH ROW
+BEGIN
+    IF NEW.file_path IS NULL OR TRIM(NEW.file_path) = '' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Путь к файлу фотографии не может быть пустым';
+    END IF;
+    IF LEFT(NEW.file_path, 1) IN ('/', '\\')
+       OR SUBSTRING(NEW.file_path, 2, 1) = ':'
+       OR LOCATE('..', NEW.file_path) > 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'В БД допускается только относительный путь к фото внутри каталога хранилища';
+    END IF;
+    IF NEW.mime_type NOT LIKE 'image/%' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Допускаются только файлы изображений (MIME image/*)';
+    END IF;
+    IF NEW.file_size < 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Размер файла не может быть отрицательным';
+    END IF;
+END */;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
 
 --
 -- Table structure for table `materials`
@@ -137,7 +251,7 @@ CREATE TABLE `materials` (
   KEY `idx_materials_name` (`material_name`),
   KEY `idx_materials_cat_name` (`id_category`,`material_name`),
   CONSTRAINT `fk_materials_category` FOREIGN KEY (`id_category`) REFERENCES `material_categories` (`id_category`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=36 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Номенклатура ТМЦ и остатки';
+) ENGINE=InnoDB AUTO_INCREMENT=39 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Номенклатура ТМЦ и остатки';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -158,7 +272,7 @@ UNLOCK TABLES;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER tr_materials_bi
+/*!50003 CREATE*/ /*!50003 TRIGGER tr_materials_bi
 BEFORE INSERT ON materials
 FOR EACH ROW
 BEGIN
@@ -189,7 +303,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER tr_materials_bu
+/*!50003 CREATE*/ /*!50003 TRIGGER tr_materials_bu
 BEFORE UPDATE ON materials
 FOR EACH ROW
 BEGIN
@@ -231,7 +345,7 @@ CREATE TABLE `order_items` (
   KEY `idx_oi_material` (`id_material`),
   CONSTRAINT `fk_oi_material` FOREIGN KEY (`id_material`) REFERENCES `materials` (`id_material`) ON UPDATE CASCADE,
   CONSTRAINT `fk_oi_order` FOREIGN KEY (`id_order`) REFERENCES `purchase_orders` (`id_order`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=75 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Позиции заказов поставщикам';
+) ENGINE=InnoDB AUTO_INCREMENT=79 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Позиции заказов поставщикам';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -252,7 +366,7 @@ UNLOCK TABLES;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER tr_order_items_bi
+/*!50003 CREATE*/ /*!50003 TRIGGER tr_order_items_bi
 BEFORE INSERT ON order_items
 FOR EACH ROW
 BEGIN
@@ -283,7 +397,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER tr_order_items_ai
+/*!50003 CREATE*/ /*!50003 TRIGGER tr_order_items_ai
 AFTER INSERT ON order_items
 FOR EACH ROW
 BEGIN
@@ -309,7 +423,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER tr_order_items_bu
+/*!50003 CREATE*/ /*!50003 TRIGGER tr_order_items_bu
 BEFORE UPDATE ON order_items
 FOR EACH ROW
 BEGIN
@@ -340,7 +454,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER tr_order_items_au
+/*!50003 CREATE*/ /*!50003 TRIGGER tr_order_items_au
 AFTER UPDATE ON order_items
 FOR EACH ROW
 BEGIN
@@ -376,7 +490,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER tr_order_items_ad
+/*!50003 CREATE*/ /*!50003 TRIGGER tr_order_items_ad
 AFTER DELETE ON order_items
 FOR EACH ROW
 BEGIN
@@ -418,7 +532,7 @@ CREATE TABLE `purchase_orders` (
   KEY `idx_po_date_status` (`order_date`,`status`),
   CONSTRAINT `fk_po_supplier` FOREIGN KEY (`id_supplier`) REFERENCES `suppliers` (`id_supplier`) ON UPDATE CASCADE,
   CONSTRAINT `fk_po_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Заказы на закупку поставщикам';
+) ENGINE=InnoDB AUTO_INCREMENT=28 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Заказы на закупку поставщикам';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -449,7 +563,7 @@ CREATE TABLE `request_items` (
   KEY `idx_ri_material` (`id_material`),
   CONSTRAINT `fk_ri_material` FOREIGN KEY (`id_material`) REFERENCES `materials` (`id_material`) ON UPDATE CASCADE,
   CONSTRAINT `fk_ri_request` FOREIGN KEY (`id_request`) REFERENCES `supply_requests` (`id_request`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=62 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Позиции заявок подразделений';
+) ENGINE=InnoDB AUTO_INCREMENT=66 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Позиции заявок подразделений';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -470,7 +584,7 @@ UNLOCK TABLES;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER tr_request_items_bi
+/*!50003 CREATE*/ /*!50003 TRIGGER tr_request_items_bi
 BEFORE INSERT ON request_items
 FOR EACH ROW
 BEGIN
@@ -497,7 +611,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER tr_request_items_bu
+/*!50003 CREATE*/ /*!50003 TRIGGER tr_request_items_bu
 BEFORE UPDATE ON request_items
 FOR EACH ROW
 BEGIN
@@ -575,7 +689,7 @@ CREATE TABLE `stock_movements` (
   CONSTRAINT `fk_sm_order` FOREIGN KEY (`id_order`) REFERENCES `purchase_orders` (`id_order`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_sm_request` FOREIGN KEY (`id_request`) REFERENCES `supply_requests` (`id_request`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_sm_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=167 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Журнал движения ТМЦ на складе';
+) ENGINE=InnoDB AUTO_INCREMENT=172 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Журнал движения ТМЦ на складе';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -596,7 +710,7 @@ UNLOCK TABLES;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER tr_stock_movements_bi
+/*!50003 CREATE*/ /*!50003 TRIGGER tr_stock_movements_bi
 BEFORE INSERT ON stock_movements
 FOR EACH ROW
 BEGIN
@@ -637,7 +751,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER tr_stock_movements_ai
+/*!50003 CREATE*/ /*!50003 TRIGGER tr_stock_movements_ai
 AFTER INSERT ON stock_movements
 FOR EACH ROW
 BEGIN
@@ -676,7 +790,7 @@ CREATE TABLE `suppliers` (
   PRIMARY KEY (`id_supplier`),
   UNIQUE KEY `uq_suppliers_name` (`supplier_name`),
   UNIQUE KEY `uq_suppliers_inn` (`inn`)
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Поставщики ТМЦ';
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Поставщики ТМЦ';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -697,7 +811,7 @@ UNLOCK TABLES;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER tr_suppliers_bi
+/*!50003 CREATE*/ /*!50003 TRIGGER tr_suppliers_bi
 BEFORE INSERT ON suppliers
 FOR EACH ROW
 BEGIN
@@ -720,7 +834,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER tr_suppliers_bu
+/*!50003 CREATE*/ /*!50003 TRIGGER tr_suppliers_bu
 BEFORE UPDATE ON suppliers
 FOR EACH ROW
 BEGIN
@@ -758,7 +872,7 @@ CREATE TABLE `supply_requests` (
   KEY `idx_sr_date_status` (`request_date`,`status`),
   CONSTRAINT `fk_sr_department` FOREIGN KEY (`id_department`) REFERENCES `departments` (`id_department`) ON UPDATE CASCADE,
   CONSTRAINT `fk_sr_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Внутренние заявки подразделений';
+) ENGINE=InnoDB AUTO_INCREMENT=28 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Внутренние заявки подразделений';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -790,7 +904,7 @@ CREATE TABLE `users` (
   UNIQUE KEY `uq_users_login` (`login`),
   KEY `idx_users_role` (`id_role`),
   CONSTRAINT `fk_users_role` FOREIGN KEY (`id_role`) REFERENCES `roles` (`id_role`) ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Пользователи системы';
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Пользователи системы';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -824,7 +938,47 @@ SET character_set_client = utf8;
  1 AS `stock_value`,
  1 AS `is_deficit`,
  1 AS `deficit_qty`,
- 1 AS `description`*/;
+ 1 AS `description`,
+ 1 AS `photos_count`,
+ 1 AS `primary_photo_path`*/;
+SET character_set_client = @saved_cs_client;
+
+--
+-- Temporary view structure for view `v_movement_invoice_lines`
+--
+
+DROP TABLE IF EXISTS `v_movement_invoice_lines`;
+/*!50001 DROP VIEW IF EXISTS `v_movement_invoice_lines`*/;
+SET @saved_cs_client     = @@character_set_client;
+SET character_set_client = utf8;
+/*!50001 CREATE VIEW `v_movement_invoice_lines` AS SELECT 
+ 1 AS `id_movement`,
+ 1 AS `doc_number`,
+ 1 AS `movement_type`,
+ 1 AS `movement_date`,
+ 1 AS `id_material`,
+ 1 AS `sku`,
+ 1 AS `material_name`,
+ 1 AS `unit`,
+ 1 AS `quantity`,
+ 1 AS `unit_price`,
+ 1 AS `line_amount`,
+ 1 AS `id_order`,
+ 1 AS `order_number`,
+ 1 AS `order_date`,
+ 1 AS `supplier_name`,
+ 1 AS `supplier_inn`,
+ 1 AS `supplier_address`,
+ 1 AS `supplier_phone`,
+ 1 AS `id_department`,
+ 1 AS `dept_name`,
+ 1 AS `dept_head_name`,
+ 1 AS `id_request`,
+ 1 AS `request_number`,
+ 1 AS `request_date`,
+ 1 AS `id_user`,
+ 1 AS `user_name`,
+ 1 AS `notes`*/;
 SET character_set_client = @saved_cs_client;
 
 --
@@ -964,7 +1118,7 @@ SET character_set_client = @saved_cs_client;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_issue_material_for_request`(
+CREATE PROCEDURE `sp_issue_material_for_request`(
     IN p_id_request_item INT,
     IN p_qty             DECIMAL(12,3),
     IN p_id_user         INT,
@@ -1074,7 +1228,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
 DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_receive_order_item`(
+CREATE PROCEDURE `sp_receive_order_item`(
     IN p_id_order_item INT,
     IN p_qty           DECIMAL(12,3),
     IN p_id_user       INT,
@@ -1174,6 +1328,53 @@ DELIMITER ;
 /*!50003 SET character_set_client  = @saved_cs_client */ ;
 /*!50003 SET character_set_results = @saved_cs_results */ ;
 /*!50003 SET collation_connection  = @saved_col_connection */ ;
+/*!50003 DROP PROCEDURE IF EXISTS `sp_set_primary_material_photo` */;
+/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
+/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
+/*!50003 SET @saved_col_connection = @@collation_connection */ ;
+/*!50003 SET character_set_client  = utf8mb4 */ ;
+/*!50003 SET character_set_results = utf8mb4 */ ;
+/*!50003 SET collation_connection  = utf8mb4_general_ci */ ;
+/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
+/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
+DELIMITER ;;
+CREATE PROCEDURE `sp_set_primary_material_photo`(
+    IN p_id_photo INT
+)
+    SQL SECURITY INVOKER
+BEGIN
+    DECLARE v_id_material INT DEFAULT NULL;
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+
+    SELECT id_material
+      INTO v_id_material
+      FROM material_photos
+     WHERE id_photo = p_id_photo
+       FOR UPDATE;
+
+    IF v_id_material IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Фотография не найдена';
+    END IF;
+
+    UPDATE material_photos
+       SET is_primary = CASE WHEN id_photo = p_id_photo THEN 1 ELSE 0 END
+     WHERE id_material = v_id_material;
+
+    COMMIT;
+END ;;
+DELIMITER ;
+/*!50003 SET sql_mode              = @saved_sql_mode */ ;
+/*!50003 SET character_set_client  = @saved_cs_client */ ;
+/*!50003 SET character_set_results = @saved_cs_results */ ;
+/*!50003 SET collation_connection  = @saved_col_connection */ ;
 
 --
 -- Final view structure for view `v_materials_stock`
@@ -1187,8 +1388,26 @@ DELIMITER ;
 /*!50001 SET character_set_results     = utf8mb4 */;
 /*!50001 SET collation_connection      = utf8mb4_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`root`@`localhost` SQL SECURITY INVOKER */
-/*!50001 VIEW `v_materials_stock` AS select `m`.`id_material` AS `id_material`,`m`.`sku` AS `sku`,`m`.`material_name` AS `material_name`,`m`.`id_category` AS `id_category`,`mc`.`category_name` AS `category_name`,`m`.`unit` AS `unit`,`m`.`min_stock` AS `min_stock`,`m`.`current_stock` AS `current_stock`,`m`.`unit_price` AS `unit_price`,round((`m`.`current_stock` * `m`.`unit_price`),2) AS `stock_value`,(case when (`m`.`current_stock` <= `m`.`min_stock`) then 1 else 0 end) AS `is_deficit`,greatest((`m`.`min_stock` - `m`.`current_stock`),0.000) AS `deficit_qty`,`m`.`description` AS `description` from (`materials` `m` join `material_categories` `mc` on((`mc`.`id_category` = `m`.`id_category`))) */;
+SQL SECURITY INVOKER
+/*!50001 VIEW `v_materials_stock` AS select `m`.`id_material` AS `id_material`,`m`.`sku` AS `sku`,`m`.`material_name` AS `material_name`,`m`.`id_category` AS `id_category`,`mc`.`category_name` AS `category_name`,`m`.`unit` AS `unit`,`m`.`min_stock` AS `min_stock`,`m`.`current_stock` AS `current_stock`,`m`.`unit_price` AS `unit_price`,round((`m`.`current_stock` * `m`.`unit_price`),2) AS `stock_value`,(case when (`m`.`current_stock` <= `m`.`min_stock`) then 1 else 0 end) AS `is_deficit`,greatest((`m`.`min_stock` - `m`.`current_stock`),0.000) AS `deficit_qty`,`m`.`description` AS `description`,(select count(0) from `material_photos` `mp` where (`mp`.`id_material` = `m`.`id_material`)) AS `photos_count`,(select `mp`.`file_path` from `material_photos` `mp` where (`mp`.`id_material` = `m`.`id_material`) order by `mp`.`is_primary` desc,`mp`.`sort_order`,`mp`.`id_photo` limit 1) AS `primary_photo_path` from (`materials` `m` join `material_categories` `mc` on((`mc`.`id_category` = `m`.`id_category`))) */;
+/*!50001 SET character_set_client      = @saved_cs_client */;
+/*!50001 SET character_set_results     = @saved_cs_results */;
+/*!50001 SET collation_connection      = @saved_col_connection */;
+
+--
+-- Final view structure for view `v_movement_invoice_lines`
+--
+
+/*!50001 DROP VIEW IF EXISTS `v_movement_invoice_lines`*/;
+/*!50001 SET @saved_cs_client          = @@character_set_client */;
+/*!50001 SET @saved_cs_results         = @@character_set_results */;
+/*!50001 SET @saved_col_connection     = @@collation_connection */;
+/*!50001 SET character_set_client      = utf8mb4 */;
+/*!50001 SET character_set_results     = utf8mb4 */;
+/*!50001 SET collation_connection      = utf8mb4_general_ci */;
+/*!50001 CREATE ALGORITHM=UNDEFINED */
+SQL SECURITY INVOKER
+/*!50001 VIEW `v_movement_invoice_lines` AS select `sm`.`id_movement` AS `id_movement`,`sm`.`doc_number` AS `doc_number`,`sm`.`movement_type` AS `movement_type`,`sm`.`movement_date` AS `movement_date`,`sm`.`id_material` AS `id_material`,`m`.`sku` AS `sku`,`m`.`material_name` AS `material_name`,`m`.`unit` AS `unit`,`sm`.`quantity` AS `quantity`,`sm`.`unit_price` AS `unit_price`,round((`sm`.`quantity` * `sm`.`unit_price`),2) AS `line_amount`,`sm`.`id_order` AS `id_order`,`po`.`order_number` AS `order_number`,`po`.`order_date` AS `order_date`,`s`.`supplier_name` AS `supplier_name`,`s`.`inn` AS `supplier_inn`,`s`.`address` AS `supplier_address`,`s`.`phone` AS `supplier_phone`,`sm`.`id_department` AS `id_department`,`d`.`dept_name` AS `dept_name`,`d`.`head_name` AS `dept_head_name`,`sm`.`id_request` AS `id_request`,`sr`.`request_number` AS `request_number`,`sr`.`request_date` AS `request_date`,`sm`.`id_user` AS `id_user`,`u`.`full_name` AS `user_name`,`sm`.`notes` AS `notes` from ((((((`stock_movements` `sm` join `materials` `m` on((`m`.`id_material` = `sm`.`id_material`))) join `users` `u` on((`u`.`id_user` = `sm`.`id_user`))) left join `purchase_orders` `po` on((`po`.`id_order` = `sm`.`id_order`))) left join `suppliers` `s` on((`s`.`id_supplier` = `po`.`id_supplier`))) left join `departments` `d` on((`d`.`id_department` = `sm`.`id_department`))) left join `supply_requests` `sr` on((`sr`.`id_request` = `sm`.`id_request`))) */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
 /*!50001 SET collation_connection      = @saved_col_connection */;
@@ -1205,7 +1424,7 @@ DELIMITER ;
 /*!50001 SET character_set_results     = utf8mb4 */;
 /*!50001 SET collation_connection      = utf8mb4_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`root`@`localhost` SQL SECURITY INVOKER */
+SQL SECURITY INVOKER
 /*!50001 VIEW `v_purchase_orders_full` AS select `po`.`id_order` AS `id_order`,`po`.`order_number` AS `order_number`,`po`.`id_supplier` AS `id_supplier`,`s`.`supplier_name` AS `supplier_name`,`s`.`inn` AS `supplier_inn`,`po`.`id_user` AS `id_user`,`u`.`full_name` AS `manager_name`,`po`.`order_date` AS `order_date`,`po`.`expected_date` AS `expected_date`,`po`.`status` AS `status`,`po`.`total_amount` AS `total_amount`,count(`oi`.`id_order_item`) AS `items_count`,coalesce(sum(`oi`.`qty_ordered`),0.000) AS `total_qty_ordered`,coalesce(sum(`oi`.`qty_received`),0.000) AS `total_qty_received`,(case when (coalesce(sum(`oi`.`qty_ordered`),0) = 0) then 0.00 else round(((coalesce(sum(`oi`.`qty_received`),0) * 100.0) / sum(`oi`.`qty_ordered`)),2) end) AS `delivery_percent`,`po`.`comment` AS `comment` from (((`purchase_orders` `po` join `suppliers` `s` on((`s`.`id_supplier` = `po`.`id_supplier`))) join `users` `u` on((`u`.`id_user` = `po`.`id_user`))) left join `order_items` `oi` on((`oi`.`id_order` = `po`.`id_order`))) group by `po`.`id_order`,`po`.`order_number`,`po`.`id_supplier`,`s`.`supplier_name`,`s`.`inn`,`po`.`id_user`,`u`.`full_name`,`po`.`order_date`,`po`.`expected_date`,`po`.`status`,`po`.`total_amount`,`po`.`comment` */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
@@ -1223,7 +1442,7 @@ DELIMITER ;
 /*!50001 SET character_set_results     = utf8mb4 */;
 /*!50001 SET collation_connection      = utf8mb4_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`root`@`localhost` SQL SECURITY INVOKER */
+SQL SECURITY INVOKER
 /*!50001 VIEW `v_report_monthly_spend` AS select date_format(`po`.`order_date`,'%Y-%m') AS `month_key`,year(`po`.`order_date`) AS `order_year`,month(`po`.`order_date`) AS `order_month`,count(`po`.`id_order`) AS `orders_count`,count(distinct `po`.`id_supplier`) AS `suppliers_count`,coalesce(sum(`po`.`total_amount`),0.00) AS `total_spend`,coalesce(round(avg(`po`.`total_amount`),2),0.00) AS `avg_order_amount` from `purchase_orders` `po` where (`po`.`status` <> 'Отменён') group by date_format(`po`.`order_date`,'%Y-%m'),year(`po`.`order_date`),month(`po`.`order_date`) */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
@@ -1241,7 +1460,7 @@ DELIMITER ;
 /*!50001 SET character_set_results     = utf8mb4 */;
 /*!50001 SET collation_connection      = utf8mb4_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`root`@`localhost` SQL SECURITY INVOKER */
+SQL SECURITY INVOKER
 /*!50001 VIEW `v_report_supplier_procurement` AS select `s`.`id_supplier` AS `id_supplier`,`s`.`supplier_name` AS `supplier_name`,`s`.`inn` AS `inn`,`s`.`rating` AS `rating`,count(`po`.`id_order`) AS `orders_count`,sum((case when (`po`.`status` = 'Поставлен') then 1 else 0 end)) AS `completed_orders_count`,coalesce(sum(`po`.`total_amount`),0.00) AS `total_procurement_amount`,coalesce(round(avg(`po`.`total_amount`),2),0.00) AS `avg_order_amount`,max(`po`.`order_date`) AS `last_order_date` from (`suppliers` `s` left join `purchase_orders` `po` on(((`po`.`id_supplier` = `s`.`id_supplier`) and (`po`.`status` <> 'Отменён')))) group by `s`.`id_supplier`,`s`.`supplier_name`,`s`.`inn`,`s`.`rating` */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
@@ -1259,7 +1478,7 @@ DELIMITER ;
 /*!50001 SET character_set_results     = utf8mb4 */;
 /*!50001 SET collation_connection      = utf8mb4_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`root`@`localhost` SQL SECURITY INVOKER */
+SQL SECURITY INVOKER
 /*!50001 VIEW `v_stock_movements_full` AS select `sm`.`id_movement` AS `id_movement`,`sm`.`doc_number` AS `doc_number`,`sm`.`movement_type` AS `movement_type`,`sm`.`movement_date` AS `movement_date`,`sm`.`id_material` AS `id_material`,`m`.`sku` AS `sku`,`m`.`material_name` AS `material_name`,`mc`.`category_name` AS `category_name`,`m`.`unit` AS `unit`,`sm`.`quantity` AS `quantity`,`sm`.`unit_price` AS `unit_price`,round((`sm`.`quantity` * `sm`.`unit_price`),2) AS `line_amount`,`sm`.`id_order` AS `id_order`,`po`.`order_number` AS `order_number`,`s`.`supplier_name` AS `supplier_name`,`sm`.`id_department` AS `id_department`,`d`.`dept_name` AS `dept_name`,`sm`.`id_request` AS `id_request`,`sr`.`request_number` AS `request_number`,coalesce(`s`.`supplier_name`,`d`.`dept_name`,'Складская операция') AS `counterparty_name`,`sm`.`id_user` AS `id_user`,`u`.`full_name` AS `user_name`,`sm`.`notes` AS `notes` from (((((((`stock_movements` `sm` join `materials` `m` on((`m`.`id_material` = `sm`.`id_material`))) join `material_categories` `mc` on((`mc`.`id_category` = `m`.`id_category`))) join `users` `u` on((`u`.`id_user` = `sm`.`id_user`))) left join `purchase_orders` `po` on((`po`.`id_order` = `sm`.`id_order`))) left join `suppliers` `s` on((`s`.`id_supplier` = `po`.`id_supplier`))) left join `departments` `d` on((`d`.`id_department` = `sm`.`id_department`))) left join `supply_requests` `sr` on((`sr`.`id_request` = `sm`.`id_request`))) */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
@@ -1277,7 +1496,7 @@ DELIMITER ;
 /*!50001 SET character_set_results     = utf8mb4 */;
 /*!50001 SET collation_connection      = utf8mb4_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`root`@`localhost` SQL SECURITY INVOKER */
+SQL SECURITY INVOKER
 /*!50001 VIEW `v_supply_requests_full` AS select `sr`.`id_request` AS `id_request`,`sr`.`request_number` AS `request_number`,`sr`.`id_department` AS `id_department`,`d`.`dept_name` AS `dept_name`,`sr`.`id_user` AS `id_user`,`u`.`full_name` AS `author_name`,`sr`.`request_date` AS `request_date`,`sr`.`needed_date` AS `needed_date`,`sr`.`status` AS `status`,count(`ri`.`id_request_item`) AS `items_count`,coalesce(sum(`ri`.`qty_requested`),0.000) AS `total_qty_requested`,coalesce(sum(`ri`.`qty_issued`),0.000) AS `total_qty_issued`,(case when (coalesce(sum(`ri`.`qty_requested`),0) = 0) then 0.00 else round(((coalesce(sum(`ri`.`qty_issued`),0) * 100.0) / sum(`ri`.`qty_requested`)),2) end) AS `fulfillment_percent`,`sr`.`comment` AS `comment` from (((`supply_requests` `sr` join `departments` `d` on((`d`.`id_department` = `sr`.`id_department`))) join `users` `u` on((`u`.`id_user` = `sr`.`id_user`))) left join `request_items` `ri` on((`ri`.`id_request` = `sr`.`id_request`))) group by `sr`.`id_request`,`sr`.`request_number`,`sr`.`id_department`,`d`.`dept_name`,`sr`.`id_user`,`u`.`full_name`,`sr`.`request_date`,`sr`.`needed_date`,`sr`.`status`,`sr`.`comment` */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
@@ -1292,4 +1511,4 @@ DELIMITER ;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-18 14:08:51
+-- Dump completed on 2026-12-24 15:51:43

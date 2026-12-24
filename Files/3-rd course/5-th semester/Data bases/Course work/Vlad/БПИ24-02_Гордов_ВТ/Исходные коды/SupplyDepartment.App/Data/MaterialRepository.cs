@@ -27,7 +27,7 @@ public sealed class MaterialRepository
         var sb = new StringBuilder("""
             SELECT id_material, sku, material_name, id_category, category_name,
                    unit, min_stock, current_stock, unit_price, stock_value,
-                   is_deficit, deficit_qty, description
+                   is_deficit, deficit_qty, description, photos_count, primary_photo_path
             FROM v_materials_stock
             WHERE 1=1
             """);
@@ -124,7 +124,7 @@ public sealed class MaterialRepository
         const string sql = """
             SELECT id_material, sku, material_name, id_category, category_name,
                    unit, min_stock, current_stock, unit_price, stock_value,
-                   is_deficit, deficit_qty, description
+                   is_deficit, deficit_qty, description, photos_count, primary_photo_path
             FROM v_materials_stock
             WHERE id_material = @id_material;
             """;
@@ -273,7 +273,9 @@ public sealed class MaterialRepository
         StockValue = r.GetDec(9),
         IsDeficit = r.GetInt(10) == 1,
         DeficitQty = r.GetDec(11),
-        Description = r.GetNullableString(12)
+        Description = r.GetNullableString(12),
+        PhotosCount = r.IsDBNull(13) ? 0 : Convert.ToInt32(r.GetValue(13)),
+        PrimaryPhotoPath = r.GetNullableString(14)
     };
 
     private static void AddMaterialParameters(MySqlCommand cmd, Material material)

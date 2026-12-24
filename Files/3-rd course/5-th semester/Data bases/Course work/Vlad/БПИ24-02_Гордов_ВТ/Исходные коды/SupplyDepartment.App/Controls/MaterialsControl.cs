@@ -13,6 +13,8 @@ public sealed class MaterialsControl : UserControl, ISectionView
 {
     private readonly DbConnectionFactory _factory;
     private readonly MaterialRepository _repo;
+    private readonly MaterialPhotoService _photoService;
+    private readonly User _currentUser;
     private readonly bool _canManage;
 
     private readonly TextBox _txtSearch;
@@ -28,16 +30,23 @@ public sealed class MaterialsControl : UserControl, ISectionView
     private readonly Button _btnEdit;
     private readonly Button _btnDelete;
     private readonly Button _btnCategories;
+    private readonly Button _btnImportPhotos;
     private readonly Button _btnRefresh;
     private readonly Label _lblSummary;
+    private readonly SplitContainer _split;
     private readonly DataGridView _grid;
+    private readonly MaterialCardPanel _card;
+    private readonly System.Windows.Forms.Timer _cardDebounceTimer;
 
     private bool _isBinding;
+    private bool _cardSizedOnce;
 
     public MaterialsControl(DbConnectionFactory factory, User currentUser)
     {
         _factory = factory;
         _repo = new MaterialRepository(factory);
+        _photoService = new MaterialPhotoService(factory, PhotoStorageService.CreateDefault());
+        _currentUser = currentUser;
         _canManage = RolePermissions.CanManageMaterials(currentUser.RoleCode);
 
         Dock = DockStyle.Fill;
@@ -177,19 +186,24 @@ public sealed class MaterialsControl : UserControl, ISectionView
         _btnDelete.Visible = _canManage;
         _btnDelete.Click += (_, _) => DeleteSelectedMaterial();
 
-        _btnCategories = UiHelper.CreateSecondaryButton("Категории ТМЦ...", 135);
+        _btnCategories = UiHelper.CreateSecondaryButton("Категории...", 105);
         _btnCategories.Location = new Point(379, 7);
         _btnCategories.Visible = _canManage;
         _btnCategories.Click += (_, _) => OpenCategoriesDialog();
 
+        _btnImportPhotos = UiHelper.CreateSecondaryButton("Импорт фото...", 115);
+        _btnImportPhotos.Location = new Point(492, 7);
+        _btnImportPhotos.Visible = _canManage;
+        _btnImportPhotos.Click += (_, _) => ImportPhotosFromFolder();
+
         _btnRefresh = UiHelper.CreateSecondaryButton("Обновить", 105);
-        _btnRefresh.Location = new Point(_canManage ? 522 : 0, 7);
+        _btnRefresh.Location = new Point(_canManage ? 615 : 0, 7);
         _btnRefresh.Click += (_, _) => RefreshData();
 
         _lblSummary = new Label
         {
             Dock = DockStyle.Right,
-            Width = 390,
+            Width = 340,
             TextAlign = ContentAlignment.MiddleRight,
             ForeColor = UiHelper.DarkSlate,
             Font = new Font("Segoe UI", 9f, FontStyle.Bold)
@@ -197,8 +211,19 @@ public sealed class MaterialsControl : UserControl, ISectionView
 
         actionPanel.Controls.AddRange(
         [
-            _btnAdd, _btnEdit, _btnDelete, _btnCategories, _btnRefresh, _lblSummary
+            _btnAdd, _btnEdit, _btnDelete, _btnCategories, _btnImportPhotos, _btnRefresh, _lblSummary
         ]);
+
+        _cardDebounceTimer = new System.Windows.Forms.Timer { Interval = 150 };
+        _cardDebounceTimer.Tick += (_, _) =>
+        {
+            _cardDebounceTimer.Stop();
+            if (_split is not null && _card is not null && !_split.Panel2Collapsed &&
+                _grid?.CurrentRow?.DataBoundItem is MaterialStockView current)
+            {
+                _card.ShowMaterial(current);
+            }
+        };
 
         _grid = new DataGridView { Dock = DockStyle.Fill };
         UiHelper.ConfigureGrid(_grid);
@@ -211,10 +236,43 @@ public sealed class MaterialsControl : UserControl, ISectionView
         UiHelper.AddColumn(_grid, nameof(MaterialStockView.DeficitQty), "Дефицит", 90, DataGridViewContentAlignment.MiddleRight, "N3");
         UiHelper.AddColumn(_grid, nameof(MaterialStockView.UnitPrice), "Цена, руб.", 100, DataGridViewContentAlignment.MiddleRight, "N2");
         UiHelper.AddColumn(_grid, nameof(MaterialStockView.StockValue), "Стоимость, руб.", 115, DataGridViewContentAlignment.MiddleRight, "N2");
+        UiHelper.AddColumn(_grid, nameof(MaterialStockView.PhotosCount), "Фото", 60, DataGridViewContentAlignment.MiddleCenter);
         UiHelper.AddColumn(_grid, nameof(MaterialStockView.Description), "Описание / ГОСТ", 180, fill: true);
 
+        _card = new MaterialCardPanel(_factory, _currentUser, _photoService) { Dock = DockStyle.Fill };
+        _card.CloseRequested += (_, _) => _split!.Panel2Collapsed = true;
+        _card.EditRequested += (_, _) => EditSelectedMaterial();
+        _card.PhotosChanged += (_, _) => LoadMaterials(_card.CurrentMaterialId);
+
+        _split = new SplitContainer
+        {
+            Dock = DockStyle.Fill,
+            Orientation = Orientation.Vertical,
+            FixedPanel = FixedPanel.Panel2,
+            SplitterWidth = 6,
+            BackColor = UiHelper.BorderColor,
+            Panel2Collapsed = true
+        };
+        _split.Panel1.Controls.Add(_grid);
+        _split.Panel2.Controls.Add(_card);
+
         _grid.CellFormatting += Grid_CellFormatting;
-        _grid.SelectionChanged += (_, _) => UpdateActionButtons();
+        _grid.CellClick += (_, e) =>
+        {
+            if (e.RowIndex >= 0 && _grid.Rows[e.RowIndex].DataBoundItem is MaterialStockView clicked)
+            {
+                OpenCardFor(clicked);
+            }
+        };
+        _grid.SelectionChanged += (_, _) =>
+        {
+            UpdateActionButtons();
+            if (!_isBinding && !_split.Panel2Collapsed)
+            {
+                _cardDebounceTimer.Stop();
+                _cardDebounceTimer.Start();
+            }
+        };
         _grid.CellDoubleClick += (_, e) =>
         {
             if (e.RowIndex >= 0 && _canManage)
@@ -223,9 +281,11 @@ public sealed class MaterialsControl : UserControl, ISectionView
             }
         };
 
-        Controls.Add(_grid);
+        Controls.Add(_split);
         Controls.Add(actionPanel);
         Controls.Add(filterPanel);
+
+        Disposed += (_, _) => _cardDebounceTimer.Dispose();
 
         LoadFilterLookups();
         LoadMaterials();
@@ -352,7 +412,43 @@ public sealed class MaterialsControl : UserControl, ISectionView
         {
             _isBinding = false;
             UpdateActionButtons();
+            if (!_split.Panel2Collapsed)
+            {
+                if (_grid.CurrentRow?.DataBoundItem is MaterialStockView current)
+                {
+                    _card.ShowMaterial(current);
+                }
+                else
+                {
+                    _card.Clear();
+                    _split.Panel2Collapsed = true;
+                }
+            }
         }
+    }
+
+    private void OpenCardFor(MaterialStockView item)
+    {
+        if (_split.Panel2Collapsed)
+        {
+            _split.Panel2Collapsed = false;
+            if (!_cardSizedOnce && _split.Width > 0)
+            {
+                const int targetMin2 = 330;
+                if (_split.Width > _split.Panel1MinSize + targetMin2 + _split.SplitterWidth)
+                {
+                    var desired = _split.Width - 380 - _split.SplitterWidth;
+                    var min = _split.Panel1MinSize;
+                    var max = _split.Width - targetMin2 - _split.SplitterWidth;
+                    _split.SplitterDistance = Math.Clamp(desired, min, max);
+                    _split.Panel2MinSize = targetMin2;
+                    _cardSizedOnce = true;
+                }
+            }
+        }
+
+        _cardDebounceTimer.Stop();
+        _card.ShowMaterial(item);
     }
 
     private void Grid_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
@@ -371,6 +467,13 @@ public sealed class MaterialsControl : UserControl, ISectionView
         {
             e.CellStyle.BackColor = UiHelper.DeficitWarningBack;
             e.CellStyle.ForeColor = UiHelper.DeficitWarningFore;
+        }
+
+        if (_grid.Columns[e.ColumnIndex].DataPropertyName == nameof(MaterialStockView.PhotosCount) &&
+            item.PhotosCount == 0)
+        {
+            e.Value = "—";
+            e.FormattingApplied = true;
         }
     }
 
@@ -441,13 +544,57 @@ public sealed class MaterialsControl : UserControl, ISectionView
 
         try
         {
+            var photoPaths = _photoService.GetByMaterial(selected.IdMaterial)
+                .Select(p => p.FilePath)
+                .ToList();
+
             _repo.DeleteMaterial(selected.IdMaterial);
+            _photoService.DeleteAllFilesForMaterial(photoPaths);
+
             LoadFilterLookups();
             LoadMaterials();
         }
         catch (Exception ex)
         {
             DbErrorHelper.ShowError(this, ex, "Ошибка удаления материала");
+        }
+    }
+
+    private void ImportPhotosFromFolder()
+    {
+        using var dlg = new FolderBrowserDialog
+        {
+            Description = "Папка с фото, имена файлов = артикул, например МЕТ-001.jpg, МЕТ-001_2.jpg",
+            UseDescriptionForTitle = true
+        };
+
+        if (dlg.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        try
+        {
+            var materials = _repo.GetAllStock();
+            var result = _photoService.ImportFromFolder(dlg.SelectedPath, materials, _currentUser.IdUser);
+
+            var message = $"Загружено: {result.Added}, пропущено: {result.Skipped.Count}";
+            if (result.Skipped.Count > 0)
+            {
+                var preview = result.Skipped.Take(15).ToList();
+                message += "\n\nПричины пропуска:\n" + string.Join("\n", preview);
+                if (result.Skipped.Count > 15)
+                {
+                    message += $"\n...и ещё {result.Skipped.Count - 15}";
+                }
+            }
+
+            MessageBox.Show(this, message, "Импорт фотографий", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            RefreshData();
+        }
+        catch (Exception ex)
+        {
+            DbErrorHelper.ShowError(this, ex, "Ошибка импорта фотографий");
         }
     }
 

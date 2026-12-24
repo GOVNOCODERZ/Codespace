@@ -18,4 +18,6 @@ public sealed class MaterialStockView
     public bool IsDeficit { get; set; }
     public decimal DeficitQty { get; set; }
     public string? Description { get; set; }
+    public int PhotosCount { get; set; }
+    public string? PrimaryPhotoPath { get; set; }
 }

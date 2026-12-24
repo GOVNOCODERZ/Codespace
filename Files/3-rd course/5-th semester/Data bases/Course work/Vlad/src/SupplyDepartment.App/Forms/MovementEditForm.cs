@@ -10,6 +10,7 @@ namespace SupplyDepartment.App.Forms;
 /// </summary>
 public sealed class MovementEditForm : Form
 {
+    private readonly DbConnectionFactory _factory;
     private readonly MovementRepository _movementRepo;
     private readonly MaterialRepository _materialRepo;
     private readonly DepartmentRepository _deptRepo;
@@ -24,6 +25,7 @@ public sealed class MovementEditForm : Form
     private readonly NumericUpDown _numPrice;
     private readonly ComboBox _cmbDepartment;
     private readonly TextBox _txtNotes;
+    private readonly CheckBox _chkOpenInvoice;
     private readonly Button _btnSave;
     private readonly Button _btnCancel;
 
@@ -32,13 +34,14 @@ public sealed class MovementEditForm : Form
 
     public MovementEditForm(DbConnectionFactory factory, int idUser, string defaultType = "Приход")
     {
+        _factory = factory;
         _movementRepo = new MovementRepository(factory);
         _materialRepo = new MaterialRepository(factory);
         _deptRepo = new DepartmentRepository(factory);
         _idUser = idUser;
 
         Text = defaultType == "Расход" ? "Оформление расхода / списания ТМЦ" : "Оформление прихода ТМЦ";
-        Size = new Size(540, 470);
+        Size = new Size(540, 506);
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
@@ -122,6 +125,13 @@ public sealed class MovementEditForm : Form
             ScrollBars = ScrollBars.Vertical
         };
 
+        _chkOpenInvoice = new CheckBox
+        {
+            Text = "Открыть накладную после проведения",
+            Dock = DockStyle.Fill,
+            Checked = true
+        };
+
         AddRow(layout, 0, "Тип операции *:", _cmbType);
         AddRow(layout, 1, "Номер накладной *:", _txtDocNumber);
         AddRow(layout, 2, "Дата и время *:", _dtpDate);
@@ -131,6 +141,7 @@ public sealed class MovementEditForm : Form
         AddRow(layout, 6, "Цена за ед., руб.:", _numPrice);
         AddRow(layout, 7, "Подразделение:", _cmbDepartment);
         AddRow(layout, 8, "Примечание:", _txtNotes, 68);
+        AddRow(layout, 9, string.Empty, _chkOpenInvoice, 30);
 
         var buttonsPanel = new FlowLayoutPanel
         {
@@ -244,6 +255,11 @@ public sealed class MovementEditForm : Form
         try
         {
             _movementRepo.Create(movement);
+            if (_chkOpenInvoice.Checked)
+            {
+                InvoiceLauncher.ShowInvoice(this, _factory, movement.DocNumber, movement.MovementType);
+            }
+
             DialogResult = DialogResult.OK;
             Close();
         }

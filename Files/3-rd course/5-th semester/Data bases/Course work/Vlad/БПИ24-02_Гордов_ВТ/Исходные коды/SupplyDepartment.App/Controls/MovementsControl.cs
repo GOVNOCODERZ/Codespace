@@ -28,6 +28,7 @@ public sealed class MovementsControl : UserControl, ISectionView
     private readonly Button _btnIncome;
     private readonly Button _btnOutcome;
     private readonly Button _btnRefresh;
+    private readonly Button _btnInvoice;
     private readonly Label _lblSummary;
     private readonly DataGridView _grid;
 
@@ -156,16 +157,21 @@ public sealed class MovementsControl : UserControl, ISectionView
         _btnRefresh.Location = new Point(_canRecord ? 316 : 0, 7);
         _btnRefresh.Click += (_, _) => RefreshData();
 
+        _btnInvoice = UiHelper.CreateButton("Накладная", UiHelper.PrimaryBlue, Color.White, 120);
+        _btnInvoice.Location = new Point(_btnRefresh.Left + 113, 7);
+        _btnInvoice.Enabled = false;
+        _btnInvoice.Click += (_, _) => OpenSelectedInvoice();
+
         _lblSummary = new Label
         {
             Dock = DockStyle.Right,
-            Width = 480,
+            Width = 440,
             TextAlign = ContentAlignment.MiddleRight,
             ForeColor = UiHelper.DarkSlate,
             Font = new Font("Segoe UI", 9f, FontStyle.Bold)
         };
 
-        actionPanel.Controls.AddRange([_btnIncome, _btnOutcome, _btnRefresh, _lblSummary]);
+        actionPanel.Controls.AddRange([_btnIncome, _btnOutcome, _btnRefresh, _btnInvoice, _lblSummary]);
 
         _grid = new DataGridView { Dock = DockStyle.Fill };
         UiHelper.ConfigureGrid(_grid);
@@ -183,6 +189,14 @@ public sealed class MovementsControl : UserControl, ISectionView
         UiHelper.AddColumn(_grid, nameof(StockMovementFullView.Notes), "Примечание", 180, fill: true);
 
         _grid.CellFormatting += Grid_CellFormatting;
+        _grid.SelectionChanged += (_, _) => UpdateActionButtons();
+        _grid.CellDoubleClick += (_, e) =>
+        {
+            if (e.RowIndex >= 0)
+            {
+                OpenSelectedInvoice();
+            }
+        };
 
         Controls.Add(_grid);
         Controls.Add(actionPanel);
@@ -261,11 +275,27 @@ public sealed class MovementsControl : UserControl, ISectionView
             var incomeSum = list.Where(m => m.MovementType == "Приход").Sum(m => m.LineAmount);
             var outcomeSum = list.Where(m => m.MovementType == "Расход").Sum(m => m.LineAmount);
             _lblSummary.Text = $"Операций: {list.Count}  |  Приход: {incomeSum:N2}  |  Расход: {outcomeSum:N2} руб.";
+            UpdateActionButtons();
         }
         catch (Exception ex)
         {
             DbErrorHelper.ShowError(this, ex, "Ошибка загрузки журнала движения ТМЦ");
         }
+    }
+
+    private void UpdateActionButtons()
+    {
+        _btnInvoice.Enabled = _grid.CurrentRow?.DataBoundItem is StockMovementFullView;
+    }
+
+    private void OpenSelectedInvoice()
+    {
+        if (_grid.CurrentRow?.DataBoundItem is not StockMovementFullView mv)
+        {
+            return;
+        }
+
+        InvoiceLauncher.ShowInvoice(this, _factory, mv.DocNumber, mv.MovementType);
     }
 
     private void Grid_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)

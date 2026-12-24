@@ -1,231 +1,209 @@
 # ПРИЛОЖЕНИЕ А
 
-**Техническое задание на разработку базы данных и приложения «Отдел снабжения»**
+**ТЕХНИЧЕСКОЕ ЗАДАНИЕ НА РАЗРАБОТКУ**
 
-**1. Общие сведения**
-Наименование системы: автоматизированная информационная система «Отдел снабжения».
-Заказчик: кафедра ИВТ ФГБОУ ВО «СибГУ им. М.Ф. Решетнева» (учебный проект).
-Исполнитель: студент группы БПИ24-02 Гордов В.Т.
-Основание для разработки: задание на курсовую работу по дисциплине «Базы данных».
+### Введение
 
-**2. Назначение и цели создания системы**
-Система предназначена для автоматизации процессов материально-технического снабжения производственного предприятия: учёта номенклатуры ТМЦ и складских остатков, обработки внутренних заявок подразделений, формирования и контроля заказов поставщикам, регистрации приходных и расходных складских накладных, а также получения управленческой отчётности и аналитических графиков.
+Для упорядоченного учёта товарно-материальных ценностей, обработки заявок подразделений, сопровождения закупок и контроля складских остатков необходим единый программный комплекс. В связи с этим разработка базы данных и клиентского приложения «Отдел снабжения» является целесообразной.
 
-**3. Требования к системе и базе данных**
-3.1. База данных *supply_department* должна функционировать под управлением *MySQL 5.7* (*ENGINE=InnoDB*, кодировка *utf8mb4*, сравнение *utf8mb4_unicode_ci*), включать не менее 8 нормализованных до 3НФ сущностей и не менее 80 записей тестового наполнения.
-3.2. Бизнес-правила целостности остатков, валидации числовых значений, пересчёта суммы заказов, приёмки поставок и выдачи ТМЦ должны быть реализованы на уровне СУБД (триггеры и хранимые процедуры).
-3.3. Клиентское приложение должно быть разработано на платформе *.NET 10* (*C# Windows Forms*) с поддержкой ролевого разграничения доступа (*RBAC*) для трёх ролей (*admin*, *manager*, *storekeeper*), многокритериального поиска и фильтрации, формирования не менее 3 печатных отчётов и 3 аналитических графиков.
+### Общие положения
 
-**4. Этапы и сроки выполнения работ**
-Этапы разработки и сроки их выполнения регламентированы календарным планом-графиком, представленным в таблице А.1.
+Полное наименование: Информационная система «Отдел снабжения».
 
-Таблица А.1 – Календарный план-график выполнения курсовой работы
+Краткое наименование: ИС «Отдел снабжения».
 
-| № этапа | Наименование этапа работ | Срок выполнения | Отчётный документ / результат |
-|---:|---|---|---|
-| 1 | Анализ предметной области и существующих аналогов ПО | 1–2 неделя | Раздел 1.1 ПЗ |
-| 2 | Концептуальное и логическое проектирование БД (3НФ) | 3–4 неделя | ER-диаграмма, разделы 1.2–1.3 ПЗ |
-| 3 | Выбор СУБД, физическое проектирование и наполнение БД | 5–6 неделя | Скрипты `01_schema.sql`, `02_routines_triggers.sql`, `03_seed.sql` |
-| 4 | Разработка клиентского приложения *C# WinForms* и *RBAC* | 7–10 неделя | Проект *SupplyDepartment.App* |
-| 5 | Реализация отчётов, графиков и резервного копирования | 11–12 неделя | Сервисы отчётов, *ScottPlot*, дамп БД |
-| 6 | Комплексное тестирование и оформление пояснительной записки | 13–14 неделя | Скрипт `04_verify.sql`, тесты *xUnit*, ПЗ |
+Вид разработки: клиент-серверное настольное приложение для операционной системы *Windows*.
 
-Представленный в таблице А.1 календарный план-график определяет последовательность и контрольные точки проектирования, программной реализации, тестирования и документирования системы.
+### Основание для разработки
+
+Разработка программного продукта ведётся на основании учебного плана СибГУ им. М.Ф. Решетнева по дисциплине «Базы данных» с учётом требований ГОСТ 34.602–2020 [2].
+
+### Плановые сроки начала и окончания выполнения работы
+
+Плановый срок выполнения работ по курсовому проекту – с 1 по 14 учебную неделю осеннего семестра 2026 года.
+
+### Назначение разработки
+
+Разрабатываемый программный продукт предназначен для централизованного хранения, поиска, фильтрации, редактирования и аналитической обработки сведений о материалах и остатках, подразделениях, поставщиках, внутренних заявках, заказах поставщикам и складских операциях.
+
+### Требования к программе
+
+*Требования к функциональным характеристикам.* В программе должна быть предусмотрена серверная реляционная база данных не менее чем на восемь сущностей и не менее восьмидесяти записей. Программа должна:
+– обеспечить пользователю авторизацию с разграничением прав по ролям администратора, менеджера и кладовщика;
+– позволять выполнять поиск не менее чем по трём полям и комбинированную фильтрацию не менее чем по трём параметрам;
+– осуществлять добавление, редактирование и удаление данных с контролем ограничений целостности;
+– поддерживать подсветку дефицитных позиций, автоматическое формирование заказа поставщику и ведение галереи фотографий материалов;
+– строить не менее трёх аналитических графиков, формировать не менее трёх отчётов и печатать первичные накладные.
+
+Ввод данных должен выполняться через экранные формы с проверкой допустимых диапазонов. Вывод информации должен выполняться в табличном виде, в карточке материала с фотографиями, в виде графиков, накладных и печатных *HTML*-отчётов.
+
+*Требования к надёжности.* В программе должен быть обеспечен контроль корректности вводимых значений на стороне клиента и сервера баз данных. Возникновение ошибок или отклонение операции триггером не должно приводить к потере данных. Для защиты от несанкционированного доступа должно использоваться хеширование паролей по алгоритму *SHA-256*.
+
+### Условия эксплуатации и требования к техническим средствам
+
+Приложение рассчитано на эксплуатацию на персональных компьютерах под управлением *Windows 10/11* с оперативной памятью не менее 4 ГБ, не менее 300 МБ свободного дискового пространства, установленным сервером *MySQL 5.7*, средой выполнения *.NET 10* и веб-браузером для печати отчётов и накладных.
+
+### Состав и содержание работ по выполнению курсовой работы
+
+Календарный план-график выполнения стадий и этапов разработки курсовой работы приведён в таблице А.1.
+
+Таблица А.1 – Календарный план-график выполнения стадий и этапов разработки
+
+<!-- cols: 12.5, 4.5 -->
+| Наименование работ | Сроки выполнения |
+|---|---|
+| Анализ предметной области и обзор программного обеспечения | 1–2 неделя |
+| Концептуальное и логическое проектирование базы данных | 3–4 неделя |
+| Выбор целевой системы управления базами данных | 5–6 неделя |
+| Физическое проектирование и наполнение базы данных | 6–7 неделя |
+| Разработка архитектуры и интерфейса приложения на *C#* | 8–9 неделя |
+| Реализация заявок, заказов, галереи фото и накладных | 10–11 неделя |
+| Реализация отчётов, графиков и резервного копирования | 12 неделя |
+| Тестирование и оформление пояснительной записки | 13–14 неделя |
+
+Все этапы календарного плана (таблица А.1) выполнены в полном объёме в установленные сроки.
 
 # ПРИЛОЖЕНИЕ Б
 
-**Ключевые SQL-листинги создания схемы и программных объектов базы данных**
+**Образцы листингов схемы, представлений и конфигурации**
 
-Для документирования физической реализации базы данных *supply_department* ниже приведены ключевые фрагменты *SQL*-скриптов: создание основных таблиц и индексов из файла `db/01_schema.sql` (листинг Б.1), а также определение хранимой процедуры выдачи материалов по заявке *sp_issue_material_for_request* и аналитических представлений из файла `db/02_routines_triggers.sql` (листинг Б.2).
+Ниже приведены фрагмент скрипта создания таблиц *materials* и *material_photos* (листинг Б.1), представления для помесячного анализа и печати накладных (листинг Б.2), а также конфигурация `appsettings.json` и метод формирования накладной (листинг Б.3).
 
-Листинг Б.1 – Фрагмент скрипта `db/01_schema.sql` (создание БД и ключевых таблиц)
+Листинг Б.1 – Фрагмент скрипта создания таблиц *materials* и *material_photos*
 
 ```sql
-CREATE DATABASE supply_department
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-
-USE supply_department;
-
 CREATE TABLE materials (
-    id_material   INT           NOT NULL AUTO_INCREMENT COMMENT 'Идентификатор материала',
-    sku           VARCHAR(30)   NOT NULL COMMENT 'Артикул (уникальный код ТМЦ)',
-    material_name VARCHAR(150)  NOT NULL COMMENT 'Наименование материала',
-    id_category   INT           NOT NULL COMMENT 'Ссылка на категорию ТМЦ',
-    unit          VARCHAR(20)   NOT NULL COMMENT 'Единица измерения (шт, кг, м, л, уп)',
-    min_stock     DECIMAL(12,3) NOT NULL DEFAULT 0.000 COMMENT 'Минимальный неснижаемый остаток',
-    current_stock DECIMAL(12,3) NOT NULL DEFAULT 0.000 COMMENT 'Текущий остаток на складе',
-    unit_price    DECIMAL(12,2) NOT NULL DEFAULT 0.00 COMMENT 'Учётная цена за единицу, руб.',
-    description   VARCHAR(255)  NULL     COMMENT 'Техническое описание / ГОСТ',
-    PRIMARY KEY (id_material),
-    UNIQUE KEY uq_materials_sku (sku),
+    id_material INT NOT NULL AUTO_INCREMENT, sku VARCHAR(30) NOT NULL,
+    material_name VARCHAR(150) NOT NULL, id_category INT NOT NULL,
+    unit VARCHAR(20) NOT NULL, min_stock DECIMAL(12,3) NOT NULL DEFAULT 0.000,
+    current_stock DECIMAL(12,3) NOT NULL DEFAULT 0.000,
+    unit_price DECIMAL(12,2) NOT NULL DEFAULT 0.00, description VARCHAR(255) NULL,
+    PRIMARY KEY (id_material), UNIQUE KEY uq_materials_sku (sku),
     KEY idx_materials_name (material_name),
     KEY idx_materials_cat_name (id_category, material_name),
     CONSTRAINT fk_materials_category FOREIGN KEY (id_category)
-        REFERENCES material_categories (id_category) ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Номенклатура ТМЦ и остатки';
+        REFERENCES material_categories (id_category)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE stock_movements (
-    id_movement   INT           NOT NULL AUTO_INCREMENT COMMENT 'Идентификатор складской операции',
-    doc_number    VARCHAR(40)   NOT NULL COMMENT 'Номер первичного документа (накладной)',
-    movement_type ENUM('Приход','Расход') NOT NULL COMMENT 'Тип операции (Приход / Расход)',
-    movement_date DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Дата и время операции',
-    id_material   INT           NOT NULL COMMENT 'Ссылка на материал',
-    quantity      DECIMAL(12,3) NOT NULL COMMENT 'Количество по операции',
-    unit_price    DECIMAL(12,2) NOT NULL COMMENT 'Цена единицы по документу, руб.',
-    id_order      INT           NULL     COMMENT 'Ссылка на заказ поставщику (для прихода)',
-    id_department INT           NULL     COMMENT 'Ссылка на подразделение (для расхода)',
-    id_request    INT           NULL     COMMENT 'Ссылка на заявку подразделения (опционально)',
-    id_user       INT           NOT NULL COMMENT 'Сотрудник, оформивший операцию',
-    notes         VARCHAR(255)  NULL     COMMENT 'Примечание к операции',
-    PRIMARY KEY (id_movement),
-    KEY idx_sm_date_type (movement_date, movement_type),
-    KEY idx_sm_material (id_material),
-    CONSTRAINT fk_sm_material FOREIGN KEY (id_material)
-        REFERENCES materials (id_material) ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_sm_order FOREIGN KEY (id_order)
-        REFERENCES purchase_orders (id_order) ON UPDATE CASCADE ON DELETE SET NULL,
-    CONSTRAINT fk_sm_department FOREIGN KEY (id_department)
-        REFERENCES departments (id_department) ON UPDATE CASCADE ON DELETE SET NULL,
-    CONSTRAINT fk_sm_request FOREIGN KEY (id_request)
-        REFERENCES supply_requests (id_request) ON UPDATE CASCADE ON DELETE SET NULL,
-    CONSTRAINT fk_sm_user FOREIGN KEY (id_user)
-        REFERENCES users (id_user) ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Журнал движения ТМЦ на складе';
+CREATE TABLE material_photos (
+    id_photo INT NOT NULL AUTO_INCREMENT, id_material INT NOT NULL,
+    file_path VARCHAR(255) NOT NULL, original_name VARCHAR(255) NULL,
+    mime_type VARCHAR(50) NOT NULL, file_size INT NOT NULL DEFAULT 0,
+    width_px INT NULL, height_px INT NULL, caption VARCHAR(150) NULL,
+    sort_order INT NOT NULL DEFAULT 0, is_primary TINYINT(1) NOT NULL DEFAULT 0,
+    uploaded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, id_user INT NULL,
+    PRIMARY KEY (id_photo), UNIQUE KEY uq_material_photos_path (file_path),
+    KEY idx_mp_material_order (id_material, sort_order), KEY idx_mp_user (id_user),
+    CONSTRAINT fk_mp_material FOREIGN KEY (id_material)
+        REFERENCES materials (id_material) ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT fk_mp_user FOREIGN KEY (id_user)
+        REFERENCES users (id_user) ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
-Приведённый в листинге Б.1 код демонстрирует применение движка *InnoDB*, составных индексов и политик ссылочной целостности *RESTRICT* и *SET NULL* для сохранения истории складских операций.
-
-Листинг Б.2 – Хранимая процедура *sp_issue_material_for_request* и аналитические представления (`db/02_routines_triggers.sql`)
+Листинг Б.2 – Представления *v_report_monthly_spend* и *v_movement_invoice_lines*
 
 ```sql
-CREATE PROCEDURE sp_issue_material_for_request(
-    IN p_id_request_item INT,
-    IN p_qty             DECIMAL(12,3),
-    IN p_id_user         INT,
-    IN p_doc_number      VARCHAR(40),
-    IN p_notes           VARCHAR(255)
-)
-SQL SECURITY INVOKER
-BEGIN
-    DECLARE v_id_request     INT           DEFAULT NULL;
-    DECLARE v_id_department  INT           DEFAULT NULL;
-    DECLARE v_id_material    INT           DEFAULT NULL;
-    DECLARE v_qty_requested  DECIMAL(12,3) DEFAULT 0.000;
-    DECLARE v_qty_issued     DECIMAL(12,3) DEFAULT 0.000;
-    DECLARE v_unit_price     DECIMAL(12,2) DEFAULT 0.00;
-    DECLARE v_request_status VARCHAR(30)   DEFAULT NULL;
-    DECLARE v_unissued_cnt   INT           DEFAULT 0;
-    DECLARE v_doc_number     VARCHAR(40);
-
-    DECLARE EXIT HANDLER FOR SQLEXCEPTION
-    BEGIN
-        ROLLBACK;
-        RESIGNAL;
-    END;
-
-    IF p_qty IS NULL OR p_qty <= 0 THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Выдаваемое количество должно быть больше нуля';
-    END IF;
-
-    SET v_doc_number = IF(p_doc_number IS NULL OR TRIM(p_doc_number) = '',
-                          CONCAT('РН-', DATE_FORMAT(NOW(), '%Y%m%d-%H%i%s')),
-                          TRIM(p_doc_number));
-
-    START TRANSACTION;
-
-    SELECT ri.id_request, sr.id_department, ri.id_material,
-           ri.qty_requested, ri.qty_issued, m.unit_price, sr.status
-      INTO v_id_request, v_id_department, v_id_material,
-           v_qty_requested, v_qty_issued, v_unit_price, v_request_status
-      FROM request_items ri
-      INNER JOIN supply_requests sr ON sr.id_request = ri.id_request
-      INNER JOIN materials m ON m.id_material = ri.id_material
-     WHERE ri.id_request_item = p_id_request_item
-       FOR UPDATE;
-
-    IF v_request_status IN ('Отклонена', 'Выполнена') OR v_request_status = 'Новая' THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Заявка должна быть согласована и не закрыта';
-    END IF;
-
-    IF v_qty_issued + p_qty > v_qty_requested THEN
-        SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Выдаваемое количество превышает остаток по позиции заявки';
-    END IF;
-
-    INSERT INTO stock_movements (
-        doc_number, movement_type, movement_date, id_material,
-        quantity, unit_price, id_order, id_department, id_request, id_user, notes
-    ) VALUES (
-        v_doc_number, 'Расход', NOW(), v_id_material,
-        p_qty, v_unit_price, NULL, v_id_department, v_id_request, p_id_user,
-        COALESCE(NULLIF(TRIM(p_notes), ''), 'Выдача ТМЦ по заявке подразделения')
-    );
-
-    UPDATE request_items SET qty_issued = qty_issued + p_qty WHERE id_request_item = p_id_request_item;
-
-    SELECT COUNT(*) INTO v_unissued_cnt
-      FROM request_items WHERE id_request = v_id_request AND qty_issued < qty_requested;
-
-    IF v_unissued_cnt = 0 THEN
-        UPDATE supply_requests SET status = 'Выполнена' WHERE id_request = v_id_request;
-    END IF;
-
-    COMMIT;
-END //
-
 CREATE SQL SECURITY INVOKER VIEW v_report_monthly_spend AS
-SELECT
-    DATE_FORMAT(po.order_date, '%Y-%m') AS month_key,
-    YEAR(po.order_date) AS order_year,
-    MONTH(po.order_date) AS order_month,
-    COUNT(po.id_order) AS orders_count,
-    COUNT(DISTINCT po.id_supplier) AS suppliers_count,
-    COALESCE(SUM(po.total_amount), 0.00) AS total_spend,
-    COALESCE(ROUND(AVG(po.total_amount), 2), 0.00) AS avg_order_amount
-FROM purchase_orders po
-WHERE po.status <> 'Отменён'
-GROUP BY DATE_FORMAT(po.order_date, '%Y-%m'), YEAR(po.order_date), MONTH(po.order_date);
+SELECT DATE_FORMAT(po.order_date, '%Y-%m') AS month_key,
+       YEAR(po.order_date) AS order_year, MONTH(po.order_date) AS order_month,
+       COUNT(po.id_order) AS orders_count,
+       COUNT(DISTINCT po.id_supplier) AS suppliers_count,
+       COALESCE(SUM(po.total_amount), 0.00) AS total_spend,
+       COALESCE(ROUND(AVG(po.total_amount), 2), 0.00) AS avg_order_amount
+  FROM purchase_orders po WHERE po.status <> 'Отменён'
+ GROUP BY DATE_FORMAT(po.order_date, '%Y-%m'), YEAR(po.order_date), MONTH(po.order_date);
+
+CREATE SQL SECURITY INVOKER VIEW v_movement_invoice_lines AS
+SELECT sm.id_movement, sm.doc_number, sm.movement_type, sm.movement_date,
+       m.sku, m.material_name, m.unit, sm.quantity, sm.unit_price,
+       ROUND(sm.quantity * sm.unit_price, 2) AS line_amount,
+       po.order_number, s.supplier_name, s.inn AS supplier_inn,
+       d.dept_name, d.head_name AS dept_head_name, sr.request_number,
+       u.full_name AS user_name, sm.notes
+  FROM stock_movements sm
+  INNER JOIN materials m ON m.id_material = sm.id_material
+  INNER JOIN users u ON u.id_user = sm.id_user
+  LEFT JOIN purchase_orders po ON po.id_order = sm.id_order
+  LEFT JOIN suppliers s ON s.id_supplier = po.id_supplier
+  LEFT JOIN departments d ON d.id_department = sm.id_department
+  LEFT JOIN supply_requests sr ON sr.id_request = sm.id_request;
 ```
 
-Использование опции *SQL SECURITY INVOKER* и строгой транзакционной обработки в листинге Б.2 обеспечивает переносимость скрипта и гарантирует целостность данных при параллельной работе пользователей.
+Листинг Б.3 – Конфигурация `appsettings.json` и метод *InvoiceBuilderService.Build*
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost;Port=3306;Database=supply_department;User ID=root;Password=;CharSet=utf8mb4;"
+  }
+}
+```
+
+```csharp
+public InvoiceDocument Build(string docNumber, string movementType)
+{
+    if (string.IsNullOrWhiteSpace(docNumber))
+        throw new ArgumentException("Укажите номер накладной.", nameof(docNumber));
+    var lines = _movementRepo.GetInvoiceLines(docNumber, movementType);
+    if (lines.Count == 0)
+        throw new InvalidOperationException($"Накладная {docNumber.Trim()} не найдена.");
+    var first = lines[0];
+    var total = lines.Sum(l => l.LineAmount);
+    return new InvoiceDocument {
+        DocNumber = first.DocNumber, MovementType = first.MovementType,
+        DocDate = lines.Min(l => l.MovementDate),
+        IsIncome = string.Equals(first.MovementType, "Приход", StringComparison.OrdinalIgnoreCase),
+        SupplierName = lines.Select(l => l.SupplierName).FirstOrDefault(s => !string.IsNullOrWhiteSpace(s)),
+        SupplierInn = lines.Select(l => l.SupplierInn).FirstOrDefault(s => !string.IsNullOrWhiteSpace(s)),
+        DeptName = lines.Select(l => l.DeptName).FirstOrDefault(s => !string.IsNullOrWhiteSpace(s)),
+        ResponsibleName = first.UserName, Lines = lines,
+        TotalAmount = total, TotalAmountInWords = RussianMoneyWords.ToWords(total),
+        GeneratedAt = DateTime.Now
+    };
+}
+```
+
+Полный текст скрипта создания и наполнения базы данных размещён в файле `supply_department_dump.sql` в составе программного комплекта.
 
 # ПРИЛОЖЕНИЕ В
 
 **Примеры формируемых отчётов и аналитических графиков**
 
-Для иллюстрации аналитических возможностей разработанного приложения ниже представлены образцы печатных отчётов и графиков, экспортированных непосредственно из программы.
+Образец печатного *HTML*-отчёта «Закупки по поставщикам за период» показан на рисунке В.1, а столбчатая диаграмма объёма закупок по поставщикам — на рисунке В.2.
 
-Образец печатного *HTML*-отчёта «Закупки по поставщикам за период» приведён на рисунке В.1.
-
+<!-- img: max_w=17.0, max_h=4.0 -->
 ![Образец печатного HTML-отчёта](../../diagram/img/report_sample.png)
 
 Рисунок В.1 – Образец печатного *HTML*-отчёта «Закупки по поставщикам за период»
 
-Как видно из рисунка В.1, печатный отчёт содержит заголовок, дату формирования, ФИО ответственного сотрудника, структурированную таблицу показателей по каждому поставщику и итоговую строку сумм.
-
-Столбчатая диаграмма объёма закупок по поставщикам в рублях, построенная средствами *ScottPlot.WinForms*, представлена на рисунке В.2.
-
+<!-- img: max_w=17.0, max_h=9.6 -->
 ![Диаграмма объёма закупок по поставщикам](../../diagram/img/chart_01_supplier_procurement.png)
 
-Рисунок В.2 – Столбчатая диаграмма «Объём закупок по поставщикам (руб.)»
+Рисунок В.2 – Столбчатая диаграмма «Объём закупок по поставщикам»
 
-Диаграмма на рисунке В.2 позволяет оперативно оценить долю крупнейших контрагентов в общем объёме закупок предприятия.
+Печатный отчёт (рисунок В.1) включает заголовок, выбранный период, дату формирования, ФИО ответственного сотрудника, таблицу показателей, итоговую строку и место для подписи; столбчатая диаграмма (рисунок В.2) позволяет быстро выделить основных поставщиков по сумме закупок.
 
-График динамики затрат на закупки по месяцам показан на рисунке В.3.
+График динамики ежемесячных затрат представлен на рисунке В.3, а круговая диаграмма распределения стоимости складских запасов по категориям материалов — на рисунке В.4.
 
+<!-- img: max_w=17.0, max_h=9.6 -->
 ![График динамики затрат по месяцам](../../diagram/img/chart_02_monthly_spend.png)
 
 Рисунок В.3 – График «Динамика затрат на закупки по месяцам»
 
-График динамики затрат (рисунок В.3) отображает изменение ежемесячных расходов на закупку ТМЦ за анализируемый период, что упрощает контроль исполнения бюджетов.
-
-Круговая диаграмма распределения стоимости складских запасов по категориям ТМЦ представлена на рисунке В.4.
-
+<!-- img: max_w=17.0, max_h=9.6 -->
 ![Диаграмма распределения запасов по категориям](../../diagram/img/chart_03_stock_by_category.png)
 
-Рисунок В.4 – Круговая диаграмма «Распределение стоимости складских запасов по категориям ТМЦ»
+Рисунок В.4 – Круговая диаграмма «Распределение стоимости складских запасов по категориям»
 
-Круговая диаграмма на рисунке В.4 наглядно показывает структуру замороженных оборотных средств на складе в разрезе категорий номенклатуры.
+Представленные на рисунках В.3 и В.4 диаграммы строятся автоматически по актуальным данным базы и могут сохраняться в виде изображений *PNG* для отчётов и презентаций.
+
+# ПРИЛОЖЕНИЕ Г
+
+**Проверка на оригинальность**
+
+Проверка осуществлялась с помощью сервиса https://ap-vuz.ru.
+
+<!-- img: max_w=17.0, max_h=12.0 -->
+![Отчёт о проверке на заимствования](../../diagram/img/antiplagiat_report.png)

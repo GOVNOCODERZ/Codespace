@@ -202,3 +202,28 @@ CREATE TABLE stock_movements (
     CONSTRAINT fk_sm_user FOREIGN KEY (id_user)
         REFERENCES users (id_user) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Журнал движения ТМЦ на складе';
+
+-- 12. Галерея фотографий ТМЦ (файлы — во внешнем каталоге MaterialPhotos рядом с exe; в БД — относительные пути и метаданные)
+CREATE TABLE material_photos (
+    id_photo      INT          NOT NULL AUTO_INCREMENT COMMENT 'Идентификатор фотографии',
+    id_material   INT          NOT NULL COMMENT 'Ссылка на материал',
+    file_path     VARCHAR(255) NOT NULL COMMENT 'Относительный путь к файлу внутри каталога хранилища фото',
+    original_name VARCHAR(255) NULL     COMMENT 'Исходное имя загруженного файла',
+    mime_type     VARCHAR(50)  NOT NULL COMMENT 'MIME-тип (image/jpeg, image/png)',
+    file_size     INT          NOT NULL DEFAULT 0 COMMENT 'Размер сохранённого файла, байт',
+    width_px      INT          NULL     COMMENT 'Ширина, px',
+    height_px     INT          NULL     COMMENT 'Высота, px',
+    caption       VARCHAR(150) NULL     COMMENT 'Подпись к фото',
+    sort_order    INT          NOT NULL DEFAULT 0 COMMENT 'Порядок в галерее',
+    is_primary    TINYINT(1)   NOT NULL DEFAULT 0 COMMENT 'Главное фото (обложка карточки)',
+    uploaded_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Дата и время загрузки',
+    id_user       INT          NULL     COMMENT 'Пользователь, загрузивший фото',
+    PRIMARY KEY (id_photo),
+    UNIQUE KEY uq_material_photos_path (file_path),
+    KEY idx_mp_material_order (id_material, sort_order),
+    KEY idx_mp_user (id_user),
+    CONSTRAINT fk_mp_material FOREIGN KEY (id_material)
+        REFERENCES materials (id_material) ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT fk_mp_user FOREIGN KEY (id_user)
+        REFERENCES users (id_user) ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Галерея фотографий ТМЦ (метаданные и относительные пути)';

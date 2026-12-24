@@ -9,6 +9,7 @@ namespace SupplyDepartment.App.Forms;
 /// </summary>
 public sealed class IssueMaterialForm : Form
 {
+    private readonly DbConnectionFactory _factory;
     private readonly RequestRepository _repo;
     private readonly RequestItem _item;
     private readonly int _idUser;
@@ -16,6 +17,7 @@ public sealed class IssueMaterialForm : Form
     private readonly NumericUpDown _numQty;
     private readonly TextBox _txtDocNumber;
     private readonly TextBox _txtNotes;
+    private readonly CheckBox _chkOpenInvoice;
     private readonly Button _btnIssue;
     private readonly Button _btnCancel;
 
@@ -25,12 +27,13 @@ public sealed class IssueMaterialForm : Form
         RequestItem item,
         int idUser)
     {
+        _factory = factory;
         _repo = new RequestRepository(factory);
         _item = item;
         _idUser = idUser;
 
         Text = "Выдача ТМЦ со склада по заявке";
-        Size = new Size(510, 385);
+        Size = new Size(510, 421);
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
@@ -118,9 +121,17 @@ public sealed class IssueMaterialForm : Form
             Text = $"Выдача по заявке {request.RequestNumber}"
         };
 
+        _chkOpenInvoice = new CheckBox
+        {
+            Text = "Открыть накладную после проведения",
+            Dock = DockStyle.Fill,
+            Checked = true
+        };
+
         AddRow(formPanel, 0, "Количество к выдаче *:", _numQty);
         AddRow(formPanel, 1, "Номер накладной:", _txtDocNumber);
         AddRow(formPanel, 2, "Примечание:", _txtNotes, 58);
+        AddRow(formPanel, 3, string.Empty, _chkOpenInvoice, 30);
 
         var buttonsPanel = new FlowLayoutPanel
         {
@@ -164,6 +175,20 @@ public sealed class IssueMaterialForm : Form
                 _idUser,
                 _txtDocNumber.Text,
                 _txtNotes.Text);
+
+            if (_chkOpenInvoice.Checked)
+            {
+                var docNum = _txtDocNumber.Text.Trim();
+                if (string.IsNullOrEmpty(docNum))
+                {
+                    docNum = new MovementRepository(_factory).GetLastDocNumberByUser(_idUser, "Расход") ?? string.Empty;
+                }
+
+                if (!string.IsNullOrEmpty(docNum))
+                {
+                    InvoiceLauncher.ShowInvoice(this, _factory, docNum, "Расход");
+                }
+            }
 
             DialogResult = DialogResult.OK;
             Close();

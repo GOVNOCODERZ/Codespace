@@ -24,9 +24,12 @@ DROP TRIGGER IF EXISTS tr_order_items_au;
 DROP TRIGGER IF EXISTS tr_order_items_ad;
 DROP TRIGGER IF EXISTS tr_stock_movements_bi;
 DROP TRIGGER IF EXISTS tr_stock_movements_ai;
+DROP TRIGGER IF EXISTS tr_material_photos_bi;
+DROP TRIGGER IF EXISTS tr_material_photos_bu;
 
 DROP PROCEDURE IF EXISTS sp_receive_order_item;
 DROP PROCEDURE IF EXISTS sp_issue_material_for_request;
+DROP PROCEDURE IF EXISTS sp_set_primary_material_photo;
 
 DROP VIEW IF EXISTS v_materials_stock;
 DROP VIEW IF EXISTS v_purchase_orders_full;
@@ -34,6 +37,7 @@ DROP VIEW IF EXISTS v_supply_requests_full;
 DROP VIEW IF EXISTS v_stock_movements_full;
 DROP VIEW IF EXISTS v_report_supplier_procurement;
 DROP VIEW IF EXISTS v_report_monthly_spend;
+DROP VIEW IF EXISTS v_movement_invoice_lines;
 
 DELIMITER //
 
@@ -206,6 +210,54 @@ BEGIN
             SIGNAL SQLSTATE '45000'
                 SET MESSAGE_TEXT = 'Недостаточно остатка на складе';
         END IF;
+    END IF;
+END //
+
+CREATE TRIGGER tr_material_photos_bi
+BEFORE INSERT ON material_photos
+FOR EACH ROW
+BEGIN
+    IF NEW.file_path IS NULL OR TRIM(NEW.file_path) = '' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Путь к файлу фотографии не может быть пустым';
+    END IF;
+    IF LEFT(NEW.file_path, 1) IN ('/', '\\')
+       OR SUBSTRING(NEW.file_path, 2, 1) = ':'
+       OR LOCATE('..', NEW.file_path) > 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'В БД допускается только относительный путь к фото внутри каталога хранилища';
+    END IF;
+    IF NEW.mime_type NOT LIKE 'image/%' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Допускаются только файлы изображений (MIME image/*)';
+    END IF;
+    IF NEW.file_size < 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Размер файла не может быть отрицательным';
+    END IF;
+END //
+
+CREATE TRIGGER tr_material_photos_bu
+BEFORE UPDATE ON material_photos
+FOR EACH ROW
+BEGIN
+    IF NEW.file_path IS NULL OR TRIM(NEW.file_path) = '' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Путь к файлу фотографии не может быть пустым';
+    END IF;
+    IF LEFT(NEW.file_path, 1) IN ('/', '\\')
+       OR SUBSTRING(NEW.file_path, 2, 1) = ':'
+       OR LOCATE('..', NEW.file_path) > 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'В БД допускается только относительный путь к фото внутри каталога хранилища';
+    END IF;
+    IF NEW.mime_type NOT LIKE 'image/%' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Допускаются только файлы изображений (MIME image/*)';
+    END IF;
+    IF NEW.file_size < 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Размер файла не может быть отрицательным';
     END IF;
 END //
 
@@ -473,6 +525,39 @@ BEGIN
     COMMIT;
 END //
 
+CREATE PROCEDURE sp_set_primary_material_photo(
+    IN p_id_photo INT
+)
+SQL SECURITY INVOKER
+BEGIN
+    DECLARE v_id_material INT DEFAULT NULL;
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+
+    SELECT id_material
+      INTO v_id_material
+      FROM material_photos
+     WHERE id_photo = p_id_photo
+       FOR UPDATE;
+
+    IF v_id_material IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Фотография не найдена';
+    END IF;
+
+    UPDATE material_photos
+       SET is_primary = CASE WHEN id_photo = p_id_photo THEN 1 ELSE 0 END
+     WHERE id_material = v_id_material;
+
+    COMMIT;
+END //
+
 DELIMITER ;
 
 -- =============================================================================
@@ -493,7 +578,13 @@ SELECT
     ROUND(m.current_stock * m.unit_price, 2) AS stock_value,
     CASE WHEN m.current_stock <= m.min_stock THEN 1 ELSE 0 END AS is_deficit,
     GREATEST(m.min_stock - m.current_stock, 0.000) AS deficit_qty,
-    m.description
+    m.description,
+    (SELECT COUNT(*) FROM material_photos mp WHERE mp.id_material = m.id_material) AS photos_count,
+    (SELECT mp.file_path
+       FROM material_photos mp
+      WHERE mp.id_material = m.id_material
+      ORDER BY mp.is_primary DESC, mp.sort_order, mp.id_photo
+      LIMIT 1) AS primary_photo_path
 FROM materials m
 INNER JOIN material_categories mc ON mc.id_category = m.id_category;
 
@@ -641,3 +732,40 @@ GROUP BY
     DATE_FORMAT(po.order_date, '%Y-%m'),
     YEAR(po.order_date),
     MONTH(po.order_date);
+
+CREATE SQL SECURITY INVOKER VIEW v_movement_invoice_lines AS
+SELECT
+    sm.id_movement,
+    sm.doc_number,
+    sm.movement_type,
+    sm.movement_date,
+    sm.id_material,
+    m.sku,
+    m.material_name,
+    m.unit,
+    sm.quantity,
+    sm.unit_price,
+    ROUND(sm.quantity * sm.unit_price, 2) AS line_amount,
+    sm.id_order,
+    po.order_number,
+    po.order_date,
+    s.supplier_name,
+    s.inn AS supplier_inn,
+    s.address AS supplier_address,
+    s.phone AS supplier_phone,
+    sm.id_department,
+    d.dept_name,
+    d.head_name AS dept_head_name,
+    sm.id_request,
+    sr.request_number,
+    sr.request_date,
+    sm.id_user,
+    u.full_name AS user_name,
+    sm.notes
+FROM stock_movements sm
+INNER JOIN materials m ON m.id_material = sm.id_material
+INNER JOIN users u ON u.id_user = sm.id_user
+LEFT JOIN purchase_orders po ON po.id_order = sm.id_order
+LEFT JOIN suppliers s ON s.id_supplier = po.id_supplier
+LEFT JOIN departments d ON d.id_department = sm.id_department
+LEFT JOIN supply_requests sr ON sr.id_request = sm.id_request;

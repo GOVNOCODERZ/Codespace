@@ -1,5 +1,5 @@
 erDiagram
-    %% Логическая модель БД «Отдел снабжения» (3НФ, 11 отношений)
+    %% Логическая модель БД «Отдел снабжения» (3НФ, 12 отношений)
 
     roles {
         int id_role PK
@@ -110,6 +110,22 @@ erDiagram
         string notes
     }
 
+    material_photos {
+        int id_photo PK
+        int id_material FK
+        string file_path UK
+        string original_name
+        string mime_type
+        int file_size
+        int width_px
+        int height_px
+        string caption
+        int sort_order
+        bool is_primary
+        datetime uploaded_at
+        int id_user FK
+    }
+
     roles ||--o{ users : "id_role"
     material_categories ||--o{ materials : "id_category"
     departments ||--o{ supply_requests : "id_department"
@@ -125,3 +141,5 @@ erDiagram
     purchase_orders |o--o{ stock_movements : "id_order"
     departments |o--o{ stock_movements : "id_department"
     supply_requests |o--o{ stock_movements : "id_request"
+    materials ||--o{ material_photos : "id_material"
+    users |o--o{ material_photos : "id_user"

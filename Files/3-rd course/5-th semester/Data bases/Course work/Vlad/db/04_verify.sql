@@ -1,6 +1,6 @@
 -- =============================================================================
 -- Автопроверка БД supply_department (MySQL 5.7)
--- Проверяет: UTF-8 кириллицу, объём данных (>= 250), все 6 VIEW,
+-- Проверяет: UTF-8 кириллицу, объём данных (>= 250), все 7 VIEW,
 -- триггеры пересчёта/остатков/валидации и хранимые процедуры.
 -- =============================================================================
 
@@ -27,6 +27,7 @@ BEGIN
     DECLARE v_orders_cnt       INT DEFAULT 0;
     DECLARE v_ord_items_cnt    INT DEFAULT 0;
     DECLARE v_movements_cnt    INT DEFAULT 0;
+    DECLARE v_photos_cnt       INT DEFAULT 0;
     DECLARE v_total_cnt        INT DEFAULT 0;
     DECLARE v_deficit_cnt      INT DEFAULT 0;
     DECLARE v_neg_stock_cnt    INT DEFAULT 0;
@@ -37,6 +38,7 @@ BEGIN
     DECLARE v_v4_cnt INT DEFAULT 0;
     DECLARE v_v5_cnt INT DEFAULT 0;
     DECLARE v_v6_cnt INT DEFAULT 0;
+    DECLARE v_v7_cnt INT DEFAULT 0;
 
     DECLARE v_role_admin VARCHAR(60) DEFAULT '';
     DECLARE v_test_po_id INT DEFAULT NULL;
@@ -69,7 +71,7 @@ BEGIN
     END IF;
 
     -- -------------------------------------------------------------------------
-    -- 2. Подсчёт записей во всех 11 таблицах и проверка порогов
+    -- 2. Подсчёт записей во всех 12 таблицах и проверка порогов
     -- -------------------------------------------------------------------------
     SELECT COUNT(*) INTO v_roles_cnt     FROM roles;
     SELECT COUNT(*) INTO v_users_cnt     FROM users;
@@ -82,10 +84,11 @@ BEGIN
     SELECT COUNT(*) INTO v_orders_cnt    FROM purchase_orders;
     SELECT COUNT(*) INTO v_ord_items_cnt FROM order_items;
     SELECT COUNT(*) INTO v_movements_cnt FROM stock_movements;
+    SELECT COUNT(*) INTO v_photos_cnt    FROM material_photos;
 
     SET v_total_cnt = v_roles_cnt + v_users_cnt + v_depts_cnt + v_cats_cnt
                     + v_mats_cnt + v_suppliers_cnt + v_requests_cnt + v_req_items_cnt
-                    + v_orders_cnt + v_ord_items_cnt + v_movements_cnt;
+                    + v_orders_cnt + v_ord_items_cnt + v_movements_cnt + v_photos_cnt;
 
     SELECT 'roles'               AS table_name, v_roles_cnt     AS row_count
     UNION ALL SELECT 'users',               v_users_cnt
@@ -98,6 +101,7 @@ BEGIN
     UNION ALL SELECT 'purchase_orders',     v_orders_cnt
     UNION ALL SELECT 'order_items',         v_ord_items_cnt
     UNION ALL SELECT 'stock_movements',     v_movements_cnt
+    UNION ALL SELECT 'material_photos',     v_photos_cnt
     UNION ALL SELECT 'TOTAL',               v_total_cnt;
 
     IF v_total_cnt < 250 THEN
@@ -123,7 +127,7 @@ BEGIN
     END IF;
 
     -- -------------------------------------------------------------------------
-    -- 3. Проверка всех 6 представлений (VIEW)
+    -- 3. Проверка всех 7 представлений (VIEW)
     -- -------------------------------------------------------------------------
     SELECT COUNT(*) INTO v_v1_cnt FROM v_materials_stock;
     SELECT COUNT(*) INTO v_v2_cnt FROM v_purchase_orders_full;
@@ -131,16 +135,18 @@ BEGIN
     SELECT COUNT(*) INTO v_v4_cnt FROM v_stock_movements_full;
     SELECT COUNT(*) INTO v_v5_cnt FROM v_report_supplier_procurement;
     SELECT COUNT(*) INTO v_v6_cnt FROM v_report_monthly_spend;
+    SELECT COUNT(*) INTO v_v7_cnt FROM v_movement_invoice_lines;
 
     SELECT 'v_materials_stock'             AS view_name, v_v1_cnt AS row_count
     UNION ALL SELECT 'v_purchase_orders_full',        v_v2_cnt
     UNION ALL SELECT 'v_supply_requests_full',        v_v3_cnt
     UNION ALL SELECT 'v_stock_movements_full',        v_v4_cnt
     UNION ALL SELECT 'v_report_supplier_procurement', v_v5_cnt
-    UNION ALL SELECT 'v_report_monthly_spend',        v_v6_cnt;
+    UNION ALL SELECT 'v_report_monthly_spend',        v_v6_cnt
+    UNION ALL SELECT 'v_movement_invoice_lines',      v_v7_cnt;
 
     IF v_v1_cnt = 0 OR v_v2_cnt = 0 OR v_v3_cnt = 0
-       OR v_v4_cnt = 0 OR v_v5_cnt = 0 OR v_v6_cnt = 0 THEN
+       OR v_v4_cnt = 0 OR v_v5_cnt = 0 OR v_v6_cnt = 0 OR v_v7_cnt = 0 THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'VERIFY ERROR: Одно из представлений вернуло 0 строк';
     END IF;

@@ -110,6 +110,22 @@ erDiagram
         VARCHAR_255 notes "NULL"
     }
 
+    material_photos {
+        INT id_photo PK "AUTO_INCREMENT"
+        INT id_material FK "idx_mp_material_order, CASCADE"
+        VARCHAR_255 file_path UK "uq_material_photos_path"
+        VARCHAR_255 original_name "NULL"
+        VARCHAR_50 mime_type "NOT NULL"
+        INT file_size "DEFAULT 0"
+        INT width_px "NULL"
+        INT height_px "NULL"
+        VARCHAR_150 caption "NULL"
+        INT sort_order "DEFAULT 0"
+        TINYINT_1 is_primary "DEFAULT 0"
+        DATETIME uploaded_at "DEFAULT CURRENT_TIMESTAMP"
+        INT id_user FK "idx_mp_user, SET NULL"
+    }
+
     roles ||--o{ users : "fk_users_role"
     material_categories ||--o{ materials : "fk_materials_category"
     departments ||--o{ supply_requests : "fk_sr_department"
@@ -125,3 +141,5 @@ erDiagram
     purchase_orders |o--o{ stock_movements : "fk_sm_order"
     departments |o--o{ stock_movements : "fk_sm_department"
     supply_requests |o--o{ stock_movements : "fk_sm_request"
+    materials ||--o{ material_photos : "fk_mp_material"
+    users |o--o{ material_photos : "fk_mp_user"
