@@ -209,6 +209,22 @@ def update_template_front_matter(doc: docx.Document) -> None:
         ("2020 г.", "2026 г."),
     ]
     for p in doc.paragraphs[:40]:
+        if "Обучающийся" in p.text and ("БПИ20-01" in p.text or "БПИ24-02" in p.text):
+            # Rebuild runs explicitly so template underlines remain intact
+            p.text = ""
+            parts = [
+                ("Обучающийся  ", False),
+                ("БПИ24-02, 24151430", True),
+                ("\t\t", False),
+                ("\t", True),
+                ("\t", False),
+                ("  В.Т. Гордов\t", True),
+            ]
+            for text_seg, is_ul in parts:
+                r = p.add_run(text_seg)
+                set_run_font(r, FONT_MAIN, 14.0, bold=False, italic=False)
+                r.underline = is_ul
+            continue
         replace_text_preserving_runs(p, title_replacements)
 
     # Remove 1 blank padding paragraph before "Красноярск 2026 г." so title page never spills onto page 2
@@ -615,11 +631,14 @@ def render_image(
         max_h_cm = max_h_cm if max_h_cm is not None else default_h
 
     aspect = h_px / max(w_px, 1)
-    width_cm = max_w_cm
+    width_cm = min(max_w_cm, 17.0)
     height_cm = width_cm * aspect
     if height_cm > max_h_cm:
         height_cm = max_h_cm
         width_cm = height_cm / aspect
+    if width_cm > 17.0:
+        width_cm = 17.0
+        height_cm = width_cm * aspect
 
     p = doc.add_paragraph()
     set_paragraph_sto(

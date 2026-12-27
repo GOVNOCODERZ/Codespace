@@ -60,7 +60,7 @@ if ($PhotosBackup -and (Test-Path $PhotosBackup)) {
 
 Write-Host '[3/5] Копирование базы данных и пояснительной записки...'
 $DbSourceDir = Join-Path $RootDir 'db'
-foreach ($sqlFile in @('supply_department_dump.sql', '01_schema.sql', '02_routines_triggers.sql', '03_seed.sql')) {
+foreach ($sqlFile in @('supply_department_dump.sql', '01_schema.sql', '02_routines_triggers.sql', '03_seed.sql', '04_verify.sql')) {
     $srcPath = Join-Path $DbSourceDir $sqlFile
     if (Test-Path $srcPath) {
         Copy-Item -Path $srcPath -Destination $DirDb -Force
@@ -105,7 +105,7 @@ Get-ChildItem -Path $SrcRoot -Recurse -File | ForEach-Object {
 # Копия SQL-скриптов в Исходные коды\Компоненты\db для полноты исходников
 $DestSrcDb = Join-Path $DirSrcComp 'db'
 New-Item -ItemType Directory -Path $DestSrcDb -Force | Out-Null
-foreach ($sqlFile in @('supply_department_dump.sql', '01_schema.sql', '02_routines_triggers.sql', '03_seed.sql')) {
+foreach ($sqlFile in @('supply_department_dump.sql', '01_schema.sql', '02_routines_triggers.sql', '03_seed.sql', '04_verify.sql')) {
     $srcPath = Join-Path $DbSourceDir $sqlFile
     if (Test-Path $srcPath) {
         Copy-Item -Path $srcPath -Destination $DestSrcDb -Force
@@ -135,6 +135,7 @@ $ReadmeText = @"
   1) mysql -u root -p < "Программа\База данных\01_schema.sql"
   2) mysql -u root -p supply_department < "Программа\База данных\02_routines_triggers.sql"
   3) mysql -u root -p supply_department < "Программа\База данных\03_seed.sql"
+  4) (опционально, автотест БД): mysql -u root -p supply_department < "Программа\База данных\04_verify.sql"
 
 3. ЗАПУСК ГОТОВОГО ПРИЛОЖЕНИЯ
 1) Откройте папку «Программа\» и запустите файл SupplyDepartment.App.exe.
@@ -153,8 +154,11 @@ $ReadmeText = @"
    dotnet build SupplyDepartment.App\SupplyDepartment.App.csproj -c Release
 "@
 
+$Utf8Bom = New-Object System.Text.UTF8Encoding($true)
 $ReadmePath = Join-Path $DirExtra 'README_ЗАПУСК.txt'
-[System.IO.File]::WriteAllText($ReadmePath, $ReadmeText, (New-Object System.Text.UTF8Encoding($true)))
+[System.IO.File]::WriteAllText($ReadmePath, $ReadmeText, $Utf8Bom)
+$ReadmeOtherPath = Join-Path $DirOther 'README_ЗАПУСК.txt'
+[System.IO.File]::WriteAllText($ReadmeOtherPath, $ReadmeText, $Utf8Bom)
 
 Write-Host ''
 Write-Host "Готово! Пакет сдачи сформирован в: $OutRoot"

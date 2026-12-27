@@ -86,6 +86,21 @@ def main() -> int:
             size_kb = out_path.stat().st_size / 1024
             print(f"[OK]   {src_path.name} -> {out_path.name} ({size_kb:.1f} КБ)")
         except (urllib.error.URLError, RuntimeError, OSError) as exc:
+            # Локальный fallback для 01_er_conceptual и 05_use_case при отсутствии доступа к kroki.io
+            if src_path.stem in {"01_er_conceptual", "05_use_case"}:
+                try:
+                    import render_local_diagrams as rld
+                    if src_path.stem == "01_er_conceptual":
+                        rld.render_conceptual_er(src_path, out_path)
+                    else:
+                        rld.render_use_case(out_path)
+                    size_kb = out_path.stat().st_size / 1024
+                    print(f"[OK-LOCAL] {src_path.name} -> {out_path.name} ({size_kb:.1f} КБ)")
+                    continue
+                except Exception as local_exc:
+                    errors += 1
+                    print(f"[ERR]  {src_path.name}: {exc}; local fallback: {local_exc}", file=sys.stderr)
+                    continue
             errors += 1
             print(f"[ERR]  {src_path.name}: {exc}", file=sys.stderr)
 
