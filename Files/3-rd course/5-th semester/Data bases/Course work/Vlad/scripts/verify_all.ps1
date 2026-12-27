@@ -1,5 +1,5 @@
 param(
-    [string]$MysqlExe = "E:\MySQL_5_7\mysql-5.7\bin\mysql.exe",
+    [string]$MysqlExe = "C:\MySQL_5_7\mysql-5.7\bin\mysql.exe",
     [string]$User = "root",
     [string]$Password = "",
     [string]$HostName = "localhost",
