@@ -14,6 +14,7 @@ object MainForm: TMainForm
   Position = poScreenCenter
   WindowState = wsMaximized
   OnCreate = FormCreate
+  OnDestroy = FormDestroy
   OnShow = FormShow
   TextHeight = 15
   object P_Filter: TPanel
@@ -26,145 +27,182 @@ object MainForm: TMainForm
     TabOrder = 0
     object Lbl_Search: TLabel
       Left = 12
-      Top = 12
+      Top = 10
       Width = 42
       Height = 15
       Caption = 'Search:'
     end
     object E_Search: TEdit
       Left = 12
-      Top = 31
-      Width = 260
+      Top = 28
+      Width = 210
       Height = 23
       TabOrder = 0
       OnChange = FilterControlChange
     end
     object Lbl_Type: TLabel
-      Left = 284
-      Top = 12
+      Left = 232
+      Top = 10
       Width = 30
       Height = 15
       Caption = 'Type:'
     end
     object CB_Type: TComboBox
-      Left = 284
-      Top = 31
-      Width = 190
+      Left = 232
+      Top = 28
+      Width = 185
       Height = 23
       Style = csDropDownList
       TabOrder = 1
       OnChange = FilterControlChange
     end
     object Lbl_Country: TLabel
-      Left = 486
-      Top = 12
+      Left = 427
+      Top = 10
       Width = 45
       Height = 15
       Caption = 'Country:'
     end
     object CB_Country: TComboBox
-      Left = 486
-      Top = 31
-      Width = 150
+      Left = 427
+      Top = 28
+      Width = 145
       Height = 23
       Style = csDropDownList
       TabOrder = 2
       OnChange = FilterControlChange
     end
     object Lbl_Caliber: TLabel
-      Left = 648
-      Top = 12
+      Left = 582
+      Top = 10
       Width = 40
       Height = 15
       Caption = 'Caliber:'
     end
     object CB_Caliber: TComboBox
-      Left = 648
-      Top = 31
-      Width = 175
+      Left = 582
+      Top = 28
+      Width = 170
       Height = 23
       Style = csDropDownList
       TabOrder = 3
       OnChange = FilterControlChange
     end
     object Lbl_Action: TLabel
-      Left = 835
-      Top = 12
+      Left = 762
+      Top = 10
       Width = 40
       Height = 15
       Caption = 'Action:'
     end
     object CB_Action: TComboBox
-      Left = 835
-      Top = 31
-      Width = 225
+      Left = 762
+      Top = 28
+      Width = 205
       Height = 23
       Style = csDropDownList
       TabOrder = 4
       OnChange = FilterControlChange
     end
-    object Lbl_Service: TLabel
-      Left = 1072
-      Top = 12
-      Width = 40
+    object Lbl_Photo: TLabel
+      Left = 977
+      Top = 10
+      Width = 36
       Height = 15
-      Caption = 'Status:'
+      Caption = 'Photo:'
     end
-    object CB_Service: TComboBox
-      Left = 1072
-      Top = 31
-      Width = 185
+    object CB_Photo: TComboBox
+      Left = 977
+      Top = 28
+      Width = 145
       Height = 23
       Style = csDropDownList
       TabOrder = 5
       OnChange = FilterControlChange
     end
-    object Chk_YearFilter: TCheckBox
+    object Lbl_Service: TLabel
       Left = 12
+      Top = 65
+      Width = 38
+      Height = 15
+      Caption = 'Status:'
+    end
+    object CB_Service: TComboBox
+      Left = 66
+      Top = 61
+      Width = 155
+      Height = 23
+      Style = csDropDownList
+      TabOrder = 6
+      OnChange = FilterControlChange
+    end
+    object Chk_YearFilter: TCheckBox
+      Left = 235
       Top = 64
-      Width = 135
+      Width = 105
       Height = 21
       Caption = 'YearFilter'
-      TabOrder = 6
+      TabOrder = 7
       OnClick = FilterControlChange
     end
     object SE_YearFrom: TSpinEdit
-      Left = 154
-      Top = 62
-      Width = 75
+      Left = 344
+      Top = 61
+      Width = 68
       Height = 24
       MaxValue = 2030
       MinValue = 1850
-      TabOrder = 7
+      TabOrder = 8
       Value = 1890
       OnChange = FilterControlChange
     end
     object Lbl_YearDash: TLabel
-      Left = 236
-      Top = 66
+      Left = 418
+      Top = 65
       Width = 8
       Height = 15
       Caption = '-'
     end
     object SE_YearTo: TSpinEdit
-      Left = 250
-      Top = 62
-      Width = 75
+      Left = 432
+      Top = 61
+      Width = 68
       Height = 24
       MaxValue = 2030
       MinValue = 1850
-      TabOrder = 8
+      TabOrder = 9
       Value = 2025
       OnChange = FilterControlChange
     end
     object Btn_ResetFilters: TButton
-      Left = 342
-      Top = 61
-      Width = 145
+      Left = 514
+      Top = 60
+      Width = 140
       Height = 26
       Caption = 'Reset'
-      TabOrder = 9
+      TabOrder = 10
       OnClick = Btn_ResetFiltersClick
+    end
+    object SB_ViewTable: TSpeedButton
+      Left = 676
+      Top = 60
+      Width = 110
+      Height = 26
+      AllowAllUp = False
+      GroupIndex = 1
+      Down = True
+      Caption = 'Table'
+      OnClick = ViewModeClick
+    end
+    object SB_ViewTiles: TSpeedButton
+      Left = 790
+      Top = 60
+      Width = 135
+      Height = 26
+      AllowAllUp = False
+      GroupIndex = 1
+      Caption = 'Tiles'
+      OnClick = ViewModeClick
     end
   end
   object P_Actions: TPanel
@@ -274,6 +312,27 @@ object MainForm: TMainForm
       OnDblClick = DBGrid_WeaponsDblClick
       OnTitleClick = DBGrid_WeaponsTitleClick
     end
+    object LV_Weapons: TListView
+      Left = 0
+      Top = 0
+      Width = 855
+      Height = 559
+      Align = alClient
+      Color = clWindow
+      Columns = <>
+      HideSelection = False
+      IconOptions.AutoArrange = True
+      IconOptions.WrapText = True
+      LargeImages = IL_Thumbs
+      ReadOnly = True
+      PopupMenu = PopupMenu1
+      TabOrder = 2
+      ViewStyle = vsIcon
+      Visible = False
+      OnDblClick = DBGrid_WeaponsDblClick
+      OnKeyDown = LV_WeaponsKeyDown
+      OnSelectItem = LV_WeaponsSelectItem
+    end
     object PageControl_Details: TPageControl
       Left = 860
       Top = 0
@@ -288,7 +347,7 @@ object MainForm: TMainForm
           Left = 0
           Top = 0
           Width = 412
-          Height = 200
+          Height = 245
           Align = alTop
           BevelOuter = bvLowered
           Color = clWindow
@@ -298,17 +357,63 @@ object MainForm: TMainForm
             Left = 4
             Top = 4
             Width = 404
-            Height = 192
+            Height = 205
+            Cursor = crHandPoint
             Align = alClient
             Center = True
             Proportional = True
+            OnClick = Img_WeaponClick
+          end
+          object P_PhotoNav: TPanel
+            Left = 1
+            Top = 212
+            Width = 410
+            Height = 32
+            Align = alBottom
+            BevelOuter = bvNone
+            Color = clBtnFace
+            ParentBackground = False
+            TabOrder = 0
+            object Btn_PrevImg: TButton
+              Left = 4
+              Top = 3
+              Width = 34
+              Height = 26
+              Align = alLeft
+              Caption = '<'
+              Enabled = False
+              TabOrder = 0
+              OnClick = Btn_PrevImgClick
+            end
+            object Lbl_ImgCounter: TLabel
+              Left = 38
+              Top = 0
+              Width = 334
+              Height = 32
+              Align = alClient
+              Alignment = taCenter
+              Caption = 'No images'
+              EllipsisPosition = epEndEllipsis
+              Layout = tlCenter
+            end
+            object Btn_NextImg: TButton
+              Left = 376
+              Top = 3
+              Width = 34
+              Height = 26
+              Align = alRight
+              Caption = '>'
+              Enabled = False
+              TabOrder = 1
+              OnClick = Btn_NextImgClick
+            end
           end
         end
         object Memo_Card: TMemo
           Left = 0
-          Top = 200
+          Top = 245
           Width = 412
-          Height = 329
+          Height = 284
           Align = alClient
           Font.Charset = DEFAULT_CHARSET
           Font.Color = clWindowText
@@ -544,6 +649,22 @@ object MainForm: TMainForm
         OnClick = MI_ExitClick
       end
     end
+    object MI_View: TMenuItem
+      Caption = 'View'
+      object MI_ViewTable: TMenuItem
+        Caption = 'Table'
+        Checked = True
+        GroupIndex = 1
+        RadioItem = True
+        OnClick = MI_ViewTableClick
+      end
+      object MI_ViewTiles: TMenuItem
+        Caption = 'Tiles'
+        GroupIndex = 1
+        RadioItem = True
+        OnClick = MI_ViewTilesClick
+      end
+    end
     object MI_Dicts: TMenuItem
       Caption = 'Dictionaries'
       object MI_OpenDicts: TMenuItem
@@ -608,5 +729,13 @@ object MainForm: TMainForm
       Caption = 'Compare'
       OnClick = Btn_CompareClick
     end
+  end
+  object IL_Thumbs: TImageList
+    ColorDepth = cd32Bit
+    DrawingStyle = dsTransparent
+    Height = 96
+    Width = 144
+    Left = 168
+    Top = 160
   end
 end

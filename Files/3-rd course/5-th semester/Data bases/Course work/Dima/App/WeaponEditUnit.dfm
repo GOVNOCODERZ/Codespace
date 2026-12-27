@@ -3,8 +3,8 @@ object WeaponEditForm: TWeaponEditForm
   Top = 0
   BorderStyle = bsDialog
   Caption = 'WeaponEdit'
-  ClientHeight = 590
-  ClientWidth = 760
+  ClientHeight = 600
+  ClientWidth = 820
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
@@ -13,6 +13,7 @@ object WeaponEditForm: TWeaponEditForm
   Font.Style = []
   Position = poScreenCenter
   OnCreate = FormCreate
+  OnDestroy = FormDestroy
   TextHeight = 15
   object Lbl_Name: TLabel
     Left = 16
@@ -222,7 +223,7 @@ object WeaponEditForm: TWeaponEditForm
   object Chk_InService: TCheckBox
     Left = 398
     Top = 243
-    Width = 145
+    Width = 120
     Height = 19
     Caption = 'InService'
     Checked = True
@@ -240,15 +241,15 @@ object WeaponEditForm: TWeaponEditForm
     Left = 16
     Top = 294
     Width = 492
-    Height = 232
+    Height = 242
     ScrollBars = ssVertical
     TabOrder = 14
   end
   object P_Photo: TPanel
     Left = 524
     Top = 34
-    Width = 220
-    Height = 200
+    Width = 280
+    Height = 180
     BevelOuter = bvLowered
     Color = clWindow
     ParentBackground = False
@@ -256,53 +257,109 @@ object WeaponEditForm: TWeaponEditForm
     object Img_Photo: TImage
       Left = 4
       Top = 4
-      Width = 212
-      Height = 192
+      Width = 272
+      Height = 172
       Align = alClient
       Center = True
       Proportional = True
     end
   end
+  object Lbl_ImgList: TLabel
+    Left = 524
+    Top = 222
+    Width = 90
+    Height = 15
+    Caption = 'Gallery:'
+  end
+  object LB_Images: TListBox
+    Left = 524
+    Top = 240
+    Width = 280
+    Height = 135
+    ItemHeight = 15
+    TabOrder = 16
+    OnClick = LB_ImagesClick
+  end
+  object Lbl_ImgCaption: TLabel
+    Left = 524
+    Top = 383
+    Width = 90
+    Height = 15
+    Caption = 'Caption:'
+  end
+  object E_ImgCaption: TEdit
+    Left = 524
+    Top = 401
+    Width = 280
+    Height = 23
+    TabOrder = 17
+    OnChange = E_ImgCaptionChange
+  end
   object Btn_LoadPhoto: TButton
     Left = 524
-    Top = 244
-    Width = 220
+    Top = 434
+    Width = 280
     Height = 28
-    Caption = 'LoadPhoto'
-    TabOrder = 16
+    Caption = 'AddPhotos'
+    TabOrder = 18
     OnClick = Btn_LoadPhotoClick
   end
-  object Btn_ClearPhoto: TButton
+  object Btn_SetPrimary: TButton
     Left = 524
-    Top = 280
-    Width = 220
+    Top = 468
+    Width = 136
     Height = 28
-    Caption = 'ClearPhoto'
-    TabOrder = 17
+    Caption = 'SetPrimary'
+    TabOrder = 19
+    OnClick = Btn_SetPrimaryClick
+  end
+  object Btn_ClearPhoto: TButton
+    Left = 668
+    Top = 468
+    Width = 136
+    Height = 28
+    Caption = 'DeletePhoto'
+    TabOrder = 20
     OnClick = Btn_ClearPhotoClick
   end
+  object Lbl_ImgHint: TLabel
+    Left = 524
+    Top = 504
+    Width = 280
+    Height = 28
+    AutoSize = False
+    Font.Charset = DEFAULT_CHARSET
+    Font.Color = clGrayText
+    Font.Height = -11
+    Font.Name = 'Segoe UI'
+    Font.Style = []
+    ParentFont = False
+    WordWrap = True
+    Caption = 'Hint'
+  end
   object Btn_Save: TButton
-    Left = 496
-    Top = 542
+    Left = 556
+    Top = 552
     Width = 120
     Height = 32
     Caption = 'Save'
     Default = True
-    TabOrder = 18
+    TabOrder = 21
     OnClick = Btn_SaveClick
   end
   object Btn_Cancel: TButton
-    Left = 624
-    Top = 542
+    Left = 684
+    Top = 552
     Width = 120
     Height = 32
     Cancel = True
     Caption = 'Cancel'
     ModalResult = 2
-    TabOrder = 19
+    TabOrder = 22
   end
   object OpenPictureDialog1: TOpenPictureDialog
+    Options = [ofHideReadOnly, ofAllowMultiSelect, ofFileMustExist, ofEnableSizing]
     Left = 608
-    Top = 344
+    Top = 100
   end
 end

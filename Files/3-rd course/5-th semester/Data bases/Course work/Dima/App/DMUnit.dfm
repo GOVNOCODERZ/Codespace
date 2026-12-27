@@ -261,4 +261,37 @@ object DM: TDM
     Left = 560
     Top = 424
   end
+  object T_weapon_images: TADOTable
+    Connection = ADOConnection1
+    CursorType = ctStatic
+    TableName = 'weapon_images'
+    Left = 296
+    Top = 448
+  end
+  object DS_T_weapon_images: TDataSource
+    DataSet = T_weapon_images
+    Left = 416
+    Top = 448
+  end
+  object Q_Images: TADOQuery
+    Connection = ADOConnection1
+    CursorType = ctStatic
+    Parameters = <>
+    SQL.Strings = (
+      'SELECT IDimg, IDweapon, imgFilePath, imgCaption, imgSortOrder, imgIsPrimary FROM weapon_images WHERE IDweapon = -1 ORDER BY imgIsPrimary DESC, imgSortOrder ASC, IDimg ASC')
+    Left = 296
+    Top = 504
+  end
+  object DS_Q_Images: TDataSource
+    DataSet = Q_Images
+    Left = 416
+    Top = 504
+  end
+  object Q_Lookup: TADOQuery
+    Connection = ADOConnection1
+    CursorType = ctStatic
+    Parameters = <>
+    Left = 560
+    Top = 488
+  end
 end

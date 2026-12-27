@@ -21,31 +21,28 @@ begin
   Result := StringReplace(Result, '"', '&quot;', [rfReplaceAll]);
 end;
 
-function BlobToDataUri(AField: TField): string;
+function FileToDataUri(const FullPath: string): string;
 var
-  MS: TMemoryStream;
   Bytes: TBytes;
   Mime: string;
 begin
   Result := '';
-  if (AField = nil) or AField.IsNull then Exit;
-  MS := TMemoryStream.Create;
+  if (Trim(FullPath) = '') or (not TFile.Exists(FullPath)) then Exit;
   try
-    TBlobField(AField).SaveToStream(MS);
-    if MS.Size < 8 then Exit;
-    SetLength(Bytes, MS.Size);
-    MS.Position := 0;
-    MS.ReadBuffer(Bytes[0], MS.Size);
-    if (Bytes[0] = $89) and (Bytes[1] = $50) then
-      Mime := 'image/png'
-    else if (Bytes[0] = $42) and (Bytes[1] = $4D) then
-      Mime := 'image/bmp'
-    else
-      Mime := 'image/jpeg';
-    Result := 'data:' + Mime + ';base64,' + TNetEncoding.Base64.EncodeBytesToString(Bytes);
-  finally
-    MS.Free;
+    Bytes := TFile.ReadAllBytes(FullPath);
+  except
+    Exit;
   end;
+  if Length(Bytes) < 8 then Exit;
+  if (Bytes[0] = $89) and (Bytes[1] = $50) then
+    Mime := 'image/png'
+  else if (Bytes[0] = $42) and (Bytes[1] = $4D) then
+    Mime := 'image/bmp'
+  else if (Bytes[0] = $52) and (Bytes[1] = $49) and (Bytes[2] = $46) and (Bytes[3] = $46) then
+    Mime := 'image/webp'
+  else
+    Mime := 'image/jpeg';
+  Result := 'data:' + Mime + ';base64,' + TNetEncoding.Base64.EncodeBytesToString(Bytes);
 end;
 
 procedure SaveAndOpenHtml(const FileName, Title, BodyHtml, ExtraCss: string);
@@ -72,6 +69,10 @@ begin
     SL.Add('    .num { text-align: right; white-space: nowrap; }');
     SL.Add('    .better { background: #e6f9e6; font-weight: 600; }');
     SL.Add('    .summary { font-weight: 600; background: #f8f9fa; }');
+    SL.Add('    .gallery { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 14px; }');
+    SL.Add('    .gallery figure { margin: 0; border: 1px solid #ccc; padding: 6px; background: #fff; text-align: center; max-width: 300px; }');
+    SL.Add('    .gallery img { max-width: 286px; max-height: 190px; display: block; margin: 0 auto; }');
+    SL.Add('    .gallery figcaption { margin-top: 5px; font-size: 11px; color: #555; }');
     SL.Add('    @media print { body { margin: 10mm; } }');
     SL.Add(ExtraCss);
     SL.Add('  </style>');
@@ -169,7 +170,8 @@ end;
 procedure ShowWeaponPassportReport(WeaponID: Integer);
 var
   SB: TStringBuilder;
-  ImgUri: string;
+  ImgUri, ImgPath, ImgCap: string;
+  HasAnyImg: Boolean;
 begin
   DM.Q_Exec.Close;
   DM.Q_Exec.SQL.Text := 'SELECT * FROM view_weapons_catalog WHERE IDweapon = ' + IntToStr(WeaponID);
@@ -184,10 +186,6 @@ begin
   try
     SB.AppendLine('<h1>Паспорт образца стрелкового оружия</h1>');
     SB.AppendLine('<h2>' + HtmlEscape(DM.Q_Exec.FieldByName('wName').AsString) + '</h2>');
-
-    ImgUri := BlobToDataUri(DM.Q_Exec.FieldByName('wPhoto'));
-    if ImgUri <> '' then
-      SB.AppendLine('<div style="text-align:center;margin-bottom:14px;"><img src="' + ImgUri + '" style="max-width:420px;max-height:240px;border:1px solid #ccc;padding:4px;"></div>');
 
     SB.AppendLine('<table><tbody>');
     SB.AppendLine('<tr><th style="width:35%;">Индекс / обозначение</th><td>' + HtmlEscape(DM.Q_Exec.FieldByName('wIndex').AsString) + '</td></tr>');
@@ -204,6 +202,38 @@ begin
     SB.AppendLine('<tr><th>Статус</th><td>' + HtmlEscape(DM.Q_Exec.FieldByName('wServiceText').AsString) + '</td></tr>');
     SB.AppendLine('<tr><th>Описание</th><td>' + HtmlEscape(DM.Q_Exec.FieldByName('wDescription').AsString) + '</td></tr>');
     SB.AppendLine('</tbody></table>');
+    DM.Q_Exec.Close;
+
+    // Галерея изображений
+    DM.Q_Exec.SQL.Text :=
+      'SELECT imgFilePath, imgCaption, imgIsPrimary FROM weapon_images ' +
+      'WHERE IDweapon = ' + IntToStr(WeaponID) +
+      ' ORDER BY imgIsPrimary DESC, imgSortOrder ASC, IDimg ASC';
+    DM.Q_Exec.Open;
+    HasAnyImg := False;
+    if not DM.Q_Exec.IsEmpty then
+    begin
+      SB.AppendLine('<h2>Изображения</h2>');
+      SB.AppendLine('<div class="gallery">');
+      while not DM.Q_Exec.Eof do
+      begin
+        ImgPath := DM.ResolveImageFullPath(DM.Q_Exec.FieldByName('imgFilePath').AsString);
+        ImgCap := DM.Q_Exec.FieldByName('imgCaption').AsString;
+        ImgUri := FileToDataUri(ImgPath);
+        if ImgUri <> '' then
+        begin
+          HasAnyImg := True;
+          SB.AppendLine('<figure><img src="' + ImgUri + '" alt="' + HtmlEscape(ImgCap) + '">');
+          if ImgCap <> '' then
+            SB.AppendLine('<figcaption>' + HtmlEscape(ImgCap) + '</figcaption>');
+          SB.AppendLine('</figure>');
+        end;
+        DM.Q_Exec.Next;
+      end;
+      SB.AppendLine('</div>');
+      if not HasAnyImg then
+        SB.AppendLine('<p>Файлы изображений не найдены на диске.</p>');
+    end;
     DM.Q_Exec.Close;
 
     // Модификации
