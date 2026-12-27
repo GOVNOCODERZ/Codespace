@@ -1,0 +1,10 @@
+[ODBC]
+DRIVER=MySQL ODBC 26.7 Unicode Driver
+UID=root
+USER=root
+SERVER=127.0.0.1
+PORT=3306
+NO_SCHEMA=1
+DB=weapons_handbook
+DATABASE=weapons_handbook
+COLUMN_SIZE_S32=1

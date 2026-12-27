@@ -3,8 +3,9 @@
 interface
 
 uses
-  System.SysUtils, System.Classes, System.IniFiles, System.Hash,
-  Data.DB, Data.Win.ADODB, Vcl.ExtCtrls, Vcl.Graphics, System.Variants;
+  Winapi.Windows, System.SysUtils, System.Classes, System.IniFiles, System.Hash,
+  System.IOUtils, Data.DB, Data.Win.ADODB, Vcl.ExtCtrls, Vcl.Graphics,
+  System.Variants, Vcl.Imaging.jpeg, Vcl.Imaging.pngimage;
 
 type
   TDM = class(TDataModule)
@@ -29,12 +30,16 @@ type
     DS_T_roles: TDataSource;
     T_users: TADOTable;
     DS_T_users: TDataSource;
+    T_weapon_images: TADOTable;
+    DS_T_weapon_images: TDataSource;
     Q_Catalog: TADOQuery;
     DS_Q_Catalog: TDataSource;
     Q_Modifications: TADOQuery;
     DS_Q_Modifications: TDataSource;
     Q_Operators: TADOQuery;
     DS_Q_Operators: TDataSource;
+    Q_Images: TADOQuery;
+    DS_Q_Images: TDataSource;
     Q_Manufacturers: TADOQuery;
     DS_Q_Manufacturers: TDataSource;
     Q_Users: TADOQuery;
@@ -46,12 +51,19 @@ type
     Q_ReportMfg: TADOQuery;
     DS_Q_ReportMfg: TDataSource;
     Q_Exec: TADOQuery;
+    Q_Lookup: TADOQuery;
     procedure Q_CatalogAfterScroll(DataSet: TDataSet);
     procedure Q_ManufacturersAfterScroll(DataSet: TDataSet);
   private
     FOnWeaponChanged: TNotifyEvent;
     FLastServerInfo: string;
+    FImagesDir: string;
     function EscapeSqlStr(const S: string): string;
+    function BuildCatalogWhere(
+      const SearchText: string;
+      TypeID, CountryID, CaliberID, ActionID, ServiceMode, PhotoMode, YearFrom, YearTo: Integer;
+      UseYearFilter: Boolean;
+      const SkipField: string = ''): string;
   public
     CurrentUserID: Integer;
     CurrentLogin: string;
@@ -61,6 +73,7 @@ type
 
     property OnWeaponChanged: TNotifyEvent read FOnWeaponChanged write FOnWeaponChanged;
     property LastServerInfo: string read FLastServerInfo;
+    property ImagesDir: string read FImagesDir;
 
     function IsAdmin: Boolean;
     function CanEdit: Boolean;
@@ -70,16 +83,26 @@ type
     procedure OpenAllDataSets;
     procedure ApplyCatalogFilter(
       const SearchText: string;
-      TypeID, CountryID, CaliberID, ActionID, ServiceMode, YearFrom, YearTo: Integer;
+      TypeID, CountryID, CaliberID, ActionID, ServiceMode, PhotoMode, YearFrom, YearTo: Integer;
       UseYearFilter: Boolean;
       const SortField: string;
       SortAsc: Boolean);
+    procedure PopulateCascadingFilter(
+      const IdCol, NameCol, SkipField, SearchText: string;
+      TypeID, CountryID, CaliberID, ActionID, ServiceMode, PhotoMode, YearFrom, YearTo: Integer;
+      UseYearFilter: Boolean;
+      TargetStrings: TStrings;
+      KeepID: Integer;
+      out NewIndex: Integer);
     procedure LoadWeaponDetails(WeaponID: Integer);
     procedure RefreshCharts(FilterTypeID: Integer = 0);
     procedure RefreshUsers;
     procedure RefreshManufacturers;
     function GetCurrentWeaponID: Integer;
-    class procedure LoadBlobToImage(AField: TField; AImage: TImage);
+    function ResolveImageFullPath(const RelPath: string): string;
+    function CopyImageToStorage(const SrcFile: string; WeaponID: Integer): string;
+    class procedure LoadFileToImage(const FullPath: string; AImage: TImage);
+    class function CreateThumbnailBitmap(const FullPath: string; ThumbW, ThumbH: Integer): TBitmap;
   end;
 
 var
@@ -109,17 +132,20 @@ end;
 
 function TDM.ConnectFromIni(out ErrMsg: string): Boolean;
 var
-  IniPath: string;
+  ExeDir, IniPath, CfgImgDir, Candidate1, Candidate2: string;
   Ini: TIniFile;
   Driver, Server, Port, Database, User, Password, ConnStr: string;
+  IniExists: Boolean;
 begin
   Result := False;
   ErrMsg := '';
-  IniPath := IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0))) + 'config.ini';
+  ExeDir := IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0)));
+  IniPath := ExeDir + 'config.ini';
+  IniExists := FileExists(IniPath);
 
   Ini := TIniFile.Create(IniPath);
   try
-    if not FileExists(IniPath) then
+    if not IniExists then
     begin
       Ini.WriteString('Database', 'Driver', 'MySQL ODBC 26.7 Unicode Driver');
       Ini.WriteString('Database', 'Server', '127.0.0.1');
@@ -127,6 +153,7 @@ begin
       Ini.WriteString('Database', 'Database', 'weapons_handbook');
       Ini.WriteString('Database', 'User', 'root');
       Ini.WriteString('Database', 'Password', '');
+      Ini.WriteString('Paths', 'ImagesDir', 'Images');
     end;
 
     Driver := Ini.ReadString('Database', 'Driver', 'MySQL ODBC 26.7 Unicode Driver');
@@ -135,9 +162,28 @@ begin
     Database := Ini.ReadString('Database', 'Database', 'weapons_handbook');
     User := Ini.ReadString('Database', 'User', 'root');
     Password := Ini.ReadString('Database', 'Password', '');
+    CfgImgDir := Trim(Ini.ReadString('Paths', 'ImagesDir', 'Images'));
   finally
     Ini.Free;
   end;
+
+  if CfgImgDir = '' then
+    CfgImgDir := 'Images';
+  CfgImgDir := StringReplace(CfgImgDir, '/', '\', [rfReplaceAll]);
+
+  if TPath.IsRelativePath(CfgImgDir) then
+  begin
+    Candidate1 := ExpandFileName(ExeDir + CfgImgDir);
+    Candidate2 := ExpandFileName(ExeDir + '..\..\' + CfgImgDir);
+    if DirectoryExists(Candidate1) then
+      FImagesDir := IncludeTrailingPathDelimiter(Candidate1)
+    else if DirectoryExists(Candidate2) then
+      FImagesDir := IncludeTrailingPathDelimiter(Candidate2)
+    else
+      FImagesDir := IncludeTrailingPathDelimiter(Candidate1);
+  end
+  else
+    FImagesDir := IncludeTrailingPathDelimiter(CfgImgDir);
 
   FLastServerInfo := Server + ':' + Port + ' / ' + Database;
 
@@ -166,6 +212,200 @@ begin
     on E: Exception do
       ErrMsg := E.Message;
   end;
+end;
+
+function TDM.ResolveImageFullPath(const RelPath: string): string;
+var
+  P, CleanName, ExeDir, Cand: string;
+begin
+  Result := '';
+  P := Trim(RelPath);
+  if P = '' then
+    Exit;
+  P := StringReplace(P, '/', '\', [rfReplaceAll]);
+
+  if not TPath.IsRelativePath(P) then
+  begin
+    Result := P;
+    Exit;
+  end;
+
+  ExeDir := IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0)));
+  Cand := ExpandFileName(ExeDir + P);
+  if FileExists(Cand) then
+  begin
+    Result := Cand;
+    Exit;
+  end;
+
+  CleanName := P;
+  if SameText(Copy(CleanName, 1, 7), 'Images\') then
+    Delete(CleanName, 1, 7);
+
+  if FImagesDir <> '' then
+  begin
+    Cand := IncludeTrailingPathDelimiter(FImagesDir) + CleanName;
+    if FileExists(Cand) then
+    begin
+      Result := Cand;
+      Exit;
+    end;
+  end;
+
+  Cand := ExpandFileName(ExeDir + '..\..\' + P);
+  if FileExists(Cand) then
+  begin
+    Result := Cand;
+    Exit;
+  end;
+
+  if FImagesDir <> '' then
+    Result := IncludeTrailingPathDelimiter(FImagesDir) + CleanName
+  else
+    Result := ExpandFileName(ExeDir + P);
+end;
+
+function TDM.CopyImageToStorage(const SrcFile: string; WeaponID: Integer): string;
+var
+  SrcFull, SrcDir, StorageDir, Ext, NewName: string;
+begin
+  Result := '';
+  if (Trim(SrcFile) = '') or (not FileExists(SrcFile)) then
+    Exit;
+
+  StorageDir := FImagesDir;
+  if StorageDir = '' then
+    StorageDir := IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0))) + 'Images\';
+  StorageDir := IncludeTrailingPathDelimiter(StorageDir);
+  ForceDirectories(StorageDir);
+
+  SrcFull := ExpandFileName(SrcFile);
+  SrcDir := IncludeTrailingPathDelimiter(ExtractFilePath(SrcFull));
+  if SameText(SrcDir, StorageDir) then
+  begin
+    Result := 'Images/' + ExtractFileName(SrcFull);
+    Exit;
+  end;
+
+  Ext := LowerCase(ExtractFileExt(SrcFull));
+  if Ext = '' then
+    Ext := '.jpg';
+  NewName := Format('w%d_%s%s', [WeaponID, FormatDateTime('yyyymmdd_hhnnss_zzz', Now), Ext]);
+  TFile.Copy(SrcFull, StorageDir + NewName, True);
+  Result := 'Images/' + NewName;
+end;
+
+class procedure TDM.LoadFileToImage(const FullPath: string; AImage: TImage);
+var
+  WIC: TWICImage;
+begin
+  AImage.Picture.Assign(nil);
+  if (Trim(FullPath) = '') or (not FileExists(FullPath)) then
+    Exit;
+
+  WIC := TWICImage.Create;
+  try
+    try
+      WIC.LoadFromFile(FullPath);
+      AImage.Picture.Assign(WIC);
+    except
+      AImage.Picture.Assign(nil);
+    end;
+  finally
+    WIC.Free;
+  end;
+end;
+
+class function TDM.CreateThumbnailBitmap(const FullPath: string; ThumbW, ThumbH: Integer): TBitmap;
+var
+  WIC: TWICImage;
+  SrcBmp: TBitmap;
+  Loaded: Boolean;
+  MaxW, MaxH, DW, DH, DX, DY, OldMode: Integer;
+  Scale: Double;
+  Txt: string;
+  TW, TH: Integer;
+  Pt: TPoint;
+begin
+  Result := TBitmap.Create;
+  Result.PixelFormat := pf24bit;
+  Result.SetSize(ThumbW, ThumbH);
+
+  Result.Canvas.Brush.Color := clWhite;
+  Result.Canvas.FillRect(Rect(0, 0, ThumbW, ThumbH));
+
+  Loaded := False;
+  if (Trim(FullPath) <> '') and FileExists(FullPath) then
+  begin
+    WIC := TWICImage.Create;
+    try
+      try
+        WIC.LoadFromFile(FullPath);
+        if (WIC.Width > 0) and (WIC.Height > 0) then
+        begin
+          SrcBmp := TBitmap.Create;
+          try
+            SrcBmp.PixelFormat := pf24bit;
+            SrcBmp.SetSize(WIC.Width, WIC.Height);
+            SrcBmp.Canvas.Brush.Color := clWhite;
+            SrcBmp.Canvas.FillRect(Rect(0, 0, WIC.Width, WIC.Height));
+            SrcBmp.Canvas.Draw(0, 0, WIC);
+
+            MaxW := ThumbW - 8;
+            MaxH := ThumbH - 8;
+            Scale := MaxW / WIC.Width;
+            if (MaxH / WIC.Height) < Scale then
+              Scale := MaxH / WIC.Height;
+
+            DW := Round(WIC.Width * Scale);
+            DH := Round(WIC.Height * Scale);
+            if DW < 1 then DW := 1;
+            if DH < 1 then DH := 1;
+            DX := (ThumbW - DW) div 2;
+            DY := (ThumbH - DH) div 2;
+
+            OldMode := SetStretchBltMode(Result.Canvas.Handle, HALFTONE);
+            SetBrushOrgEx(Result.Canvas.Handle, 0, 0, @Pt);
+            StretchBlt(
+              Result.Canvas.Handle, DX, DY, DW, DH,
+              SrcBmp.Canvas.Handle, 0, 0, SrcBmp.Width, SrcBmp.Height,
+              SRCCOPY);
+            SetStretchBltMode(Result.Canvas.Handle, OldMode);
+            Loaded := True;
+          finally
+            SrcBmp.Free;
+          end;
+        end;
+      except
+        Loaded := False;
+      end;
+    finally
+      WIC.Free;
+    end;
+  end;
+
+  if not Loaded then
+  begin
+    Result.Canvas.Brush.Color := $00F7F5F4;
+    Result.Canvas.FillRect(Rect(0, 0, ThumbW, ThumbH));
+    Result.Canvas.Pen.Color := $00DDD6CE;
+    Result.Canvas.Brush.Style := bsClear;
+    Result.Canvas.Rectangle(ThumbW div 2 - 18, ThumbH div 2 - 20, ThumbW div 2 + 18, ThumbH div 2 + 4);
+    Result.Canvas.Ellipse(ThumbW div 2 - 6, ThumbH div 2 - 14, ThumbW div 2 + 6, ThumbH div 2 - 2);
+    Result.Canvas.Brush.Style := bsSolid;
+    Result.Canvas.Font.Name := 'Segoe UI';
+    Result.Canvas.Font.Size := 8;
+    Result.Canvas.Font.Color := $00948A80;
+    Txt := 'Нет фото';
+    TW := Result.Canvas.TextWidth(Txt);
+    TH := Result.Canvas.TextHeight(Txt);
+    Result.Canvas.TextOut((ThumbW - TW) div 2, ThumbH div 2 + 10 - (TH div 6), Txt);
+  end;
+
+  Result.Canvas.Pen.Color := $00E5DCD6;
+  Result.Canvas.Brush.Style := bsClear;
+  Result.Canvas.Rectangle(0, 0, ThumbW, ThumbH);
+  Result.Canvas.Brush.Style := bsSolid;
 end;
 
 function TDM.AuthenticateUser(const ALogin, APassword: string; out ErrMsg: string): Boolean;
@@ -233,6 +473,7 @@ begin
   T_calibers.Close; T_calibers.Open;
   T_action_types.Close; T_action_types.Open;
   T_weapons.Close; T_weapons.Open;
+  T_weapon_images.Close; T_weapon_images.Open;
   T_modifications.Close; T_modifications.Open;
   T_weapon_operators.Close; T_weapon_operators.Open;
   T_roles.Close; T_roles.Open;
@@ -240,24 +481,23 @@ begin
 
   RefreshManufacturers;
   RefreshUsers;
-  ApplyCatalogFilter('', 0, 0, 0, 0, 0, 1850, 2030, False, 'wName', True);
+  ApplyCatalogFilter('', 0, 0, 0, 0, 0, 0, 1850, 2030, False, 'wName', True);
 end;
 
-procedure TDM.ApplyCatalogFilter(
+function TDM.BuildCatalogWhere(
   const SearchText: string;
-  TypeID, CountryID, CaliberID, ActionID, ServiceMode, YearFrom, YearTo: Integer;
+  TypeID, CountryID, CaliberID, ActionID, ServiceMode, PhotoMode, YearFrom, YearTo: Integer;
   UseYearFilter: Boolean;
-  const SortField: string;
-  SortAsc: Boolean);
+  const SkipField: string): string;
 var
-  SQLStr, WhereStr, SearchEsc, SafeOrder, DirStr: string;
+  SearchEsc: string;
 begin
-  WhereStr := ' WHERE 1=1';
+  Result := ' WHERE 1=1';
 
   if Trim(SearchText) <> '' then
   begin
     SearchEsc := '%' + EscapeSqlStr(Trim(SearchText)) + '%';
-    WhereStr := WhereStr +
+    Result := Result +
       ' AND (wName LIKE ''' + SearchEsc + '''' +
       ' OR IFNULL(wIndex, '''') LIKE ''' + SearchEsc + '''' +
       ' OR mName LIKE ''' + SearchEsc + '''' +
@@ -265,30 +505,48 @@ begin
       ' OR IFNULL(wDescription, '''') LIKE ''' + SearchEsc + ''')';
   end;
 
-  if TypeID > 0 then
-    WhereStr := WhereStr + ' AND IDwt = ' + IntToStr(TypeID);
-  if CountryID > 0 then
-    WhereStr := WhereStr + ' AND IDcountry = ' + IntToStr(CountryID);
-  if CaliberID > 0 then
-    WhereStr := WhereStr + ' AND IDcaliber = ' + IntToStr(CaliberID);
-  if ActionID > 0 then
-    WhereStr := WhereStr + ' AND IDaction = ' + IntToStr(ActionID);
+  if (TypeID > 0) and (not SameText(SkipField, 'type')) then
+    Result := Result + ' AND IDwt = ' + IntToStr(TypeID);
+  if (CountryID > 0) and (not SameText(SkipField, 'country')) then
+    Result := Result + ' AND IDcountry = ' + IntToStr(CountryID);
+  if (CaliberID > 0) and (not SameText(SkipField, 'caliber')) then
+    Result := Result + ' AND IDcaliber = ' + IntToStr(CaliberID);
+  if (ActionID > 0) and (not SameText(SkipField, 'action')) then
+    Result := Result + ' AND IDaction = ' + IntToStr(ActionID);
 
   if ServiceMode = 1 then
-    WhereStr := WhereStr + ' AND wInService = 1'
+    Result := Result + ' AND wInService = 1'
   else if ServiceMode = 2 then
-    WhereStr := WhereStr + ' AND wInService = 0';
+    Result := Result + ' AND wInService = 0';
+
+  if PhotoMode = 1 then
+    Result := Result + ' AND imgCount > 0'
+  else if PhotoMode = 2 then
+    Result := Result + ' AND imgCount = 0';
 
   if UseYearFilter then
-    WhereStr := WhereStr + Format(' AND wYear BETWEEN %d AND %d', [YearFrom, YearTo]);
+    Result := Result + Format(' AND wYear BETWEEN %d AND %d', [YearFrom, YearTo]);
+end;
 
-  // Безопасная проверка имени столбца сортировки
+procedure TDM.ApplyCatalogFilter(
+  const SearchText: string;
+  TypeID, CountryID, CaliberID, ActionID, ServiceMode, PhotoMode, YearFrom, YearTo: Integer;
+  UseYearFilter: Boolean;
+  const SortField: string;
+  SortAsc: Boolean);
+var
+  SQLStr, WhereStr, SafeOrder, DirStr: string;
+begin
+  WhereStr := BuildCatalogWhere(SearchText, TypeID, CountryID, CaliberID, ActionID,
+    ServiceMode, PhotoMode, YearFrom, YearTo, UseYearFilter, '');
+
   SafeOrder := 'wName';
   if (SortField = 'wName') or (SortField = 'wIndex') or (SortField = 'wtName') or
      (SortField = 'mName') or (SortField = 'cName') or (SortField = 'calName') or
      (SortField = 'aName') or (SortField = 'wYear') or (SortField = 'wWeightKg') or
      (SortField = 'wLengthMm') or (SortField = 'wBarrelMm') or (SortField = 'wRangeM') or
-     (SortField = 'wFireRate') or (SortField = 'wMagCapacity') or (SortField = 'wServiceText') then
+     (SortField = 'wFireRate') or (SortField = 'wMagCapacity') or (SortField = 'wServiceText') or
+     (SortField = 'imgCount') then
     SafeOrder := SortField;
 
   if SortAsc then
@@ -313,6 +571,51 @@ begin
     FOnWeaponChanged(Self);
 end;
 
+procedure TDM.PopulateCascadingFilter(
+  const IdCol, NameCol, SkipField, SearchText: string;
+  TypeID, CountryID, CaliberID, ActionID, ServiceMode, PhotoMode, YearFrom, YearTo: Integer;
+  UseYearFilter: Boolean;
+  TargetStrings: TStrings;
+  KeepID: Integer;
+  out NewIndex: Integer);
+var
+  WhereStr: string;
+  Idx, RecID: Integer;
+begin
+  NewIndex := 0;
+  WhereStr := BuildCatalogWhere(SearchText, TypeID, CountryID, CaliberID, ActionID,
+    ServiceMode, PhotoMode, YearFrom, YearTo, UseYearFilter, SkipField);
+
+  TargetStrings.BeginUpdate;
+  try
+    TargetStrings.Clear;
+    TargetStrings.AddObject('Все', TObject(0));
+
+    Q_Lookup.Close;
+    Q_Lookup.SQL.Text :=
+      'SELECT DISTINCT ' + IdCol + ', ' + NameCol +
+      ' FROM view_weapons_catalog' + WhereStr +
+      ' ORDER BY ' + NameCol + ' ASC';
+    Q_Lookup.Open;
+    try
+      while not Q_Lookup.Eof do
+      begin
+        RecID := Q_Lookup.FieldByName(IdCol).AsInteger;
+        Idx := TargetStrings.AddObject(
+          Q_Lookup.FieldByName(NameCol).AsString,
+          TObject(NativeInt(RecID)));
+        if RecID = KeepID then
+          NewIndex := Idx;
+        Q_Lookup.Next;
+      end;
+    finally
+      Q_Lookup.Close;
+    end;
+  finally
+    TargetStrings.EndUpdate;
+  end;
+end;
+
 function TDM.GetCurrentWeaponID: Integer;
 begin
   if Q_Catalog.Active and (not Q_Catalog.IsEmpty) then
@@ -323,6 +626,13 @@ end;
 
 procedure TDM.LoadWeaponDetails(WeaponID: Integer);
 begin
+  Q_Images.Close;
+  Q_Images.SQL.Text :=
+    'SELECT IDimg, IDweapon, imgFilePath, imgCaption, imgSortOrder, imgIsPrimary ' +
+    'FROM weapon_images WHERE IDweapon = ' + IntToStr(WeaponID) +
+    ' ORDER BY imgIsPrimary DESC, imgSortOrder ASC, IDimg ASC';
+  Q_Images.Open;
+
   Q_Modifications.Close;
   Q_Modifications.SQL.Text :=
     'SELECT IDmod, IDweapon, modName, modYear, modChanges ' +
@@ -400,32 +710,6 @@ begin
   Q_Manufacturers.Close;
   Q_Manufacturers.SQL.Text := 'SELECT * FROM view_manufacturers ORDER BY mName ASC';
   Q_Manufacturers.Open;
-end;
-
-class procedure TDM.LoadBlobToImage(AField: TField; AImage: TImage);
-var
-  MS: TMemoryStream;
-  WIC: TWICImage;
-begin
-  AImage.Picture.Assign(nil);
-  if (AField = nil) or AField.IsNull then
-    Exit;
-  MS := TMemoryStream.Create;
-  try
-    TBlobField(AField).SaveToStream(MS);
-    if MS.Size = 0 then
-      Exit;
-    MS.Position := 0;
-    WIC := TWICImage.Create;
-    try
-      WIC.LoadFromStream(MS);
-      AImage.Picture.Assign(WIC);
-    finally
-      WIC.Free;
-    end;
-  finally
-    MS.Free;
-  end;
 end;
 
 end.
